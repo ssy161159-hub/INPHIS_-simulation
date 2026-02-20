@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1400, initial-scale=0.5, minimum-scale=0.2, maximum-scale=3.0, user-scalable=yes">
+<meta name="viewport" content="width=1400, initial-scale=0.25, minimum-scale=0.1, maximum-scale=5.0, user-scalable=yes">
 <title>INPHIS - 백병원 통합의료정보서비스</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1235,7 +1235,10 @@ function renderPatientList(filter) {
     <div class="pt-list-row ${selectedPatient && selectedPatient.reg===p.reg ? 'selected' : ''}"
          onclick="singleClickPatient('${p.reg}')"
          ondblclick="selectPatient('${p.reg}')"
-         oncontextmenu="showCtxMenu(event,'${p.reg}')">
+         oncontextmenu="showCtxMenu(event,'${p.reg}')"
+         ontouchstart="startLongPress(event,'${p.reg}')"
+         ontouchend="cancelLongPress()"
+         ontouchmove="cancelLongPress()">
       <div class="bed-cell">${p.bed}</div>
       <div class="reg-cell">${p.reg}</div>
       <div class="name-cell">${maskName(p.name)}</div>
@@ -1866,6 +1869,31 @@ function closeTab(id) {
 function addNewTab() { /* placeholder */ }
 
 
+
+// ─────────────── 모바일 롱프레스 (우클릭 대체) ───────────────
+let longPressTimer = null;
+
+function startLongPress(e, reg) {
+  longPressTimer = setTimeout(() => {
+    // 진동 피드백 (지원하는 기기)
+    if (navigator.vibrate) navigator.vibrate(50);
+    // 터치 위치로 메뉴 표시
+    const touch = e.touches[0];
+    const fakeEvent = { 
+      clientX: touch.clientX, 
+      clientY: touch.clientY,
+      preventDefault: () => {}
+    };
+    showCtxMenu(fakeEvent, reg);
+  }, 600); // 0.6초 꾹 누르기
+}
+
+function cancelLongPress() {
+  if (longPressTimer) {
+    clearTimeout(longPressTimer);
+    longPressTimer = null;
+  }
+}
 // ─────────────── 우클릭 컨텍스트 메뉴 ───────────────
 function showCtxMenu(e, patientReg) {
   e.preventDefault();
@@ -2935,6 +2963,27 @@ function selectBedFromList(bed, ward) {
 (function() {
   // 모바일 감지
   const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+  // 화면 너비에 맞게 자동 scale 계산
+  function fitToScreen() {
+    const designWidth = 1400; // 우리가 만든 UI 기준 너비
+    const screenW = window.screen.width;
+    const scale = Math.min(screenW / designWidth, 1.0).toFixed(3);
+    const meta = document.querySelector('meta[name="viewport"]');
+    if (meta) {
+      meta.setAttribute('content',
+        'width=' + designWidth +
+        ', initial-scale=' + scale +
+        ', minimum-scale=0.1' +
+        ', maximum-scale=5.0' +
+        ', user-scalable=yes'
+      );
+    }
+  }
+  fitToScreen();
+  window.addEventListener('orientationchange', function() {
+    setTimeout(fitToScreen, 300);
+  });
   
   if (isMobile) {
     // 핀치줌 허용 (기본 뷰포트에서 이미 설정)

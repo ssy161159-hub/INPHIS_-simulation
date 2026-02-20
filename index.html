@@ -1,0 +1,2991 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1400, initial-scale=0.5, minimum-scale=0.2, maximum-scale=3.0, user-scalable=yes">
+<title>INPHIS - 백병원 통합의료정보서비스</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="INPHIS">
+<meta name="theme-color" content="#2e7878">
+<meta name="format-detection" content="telephone=no">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+/* 모바일 터치 최적화 */
+button, .qi, .pt-list-row, .wl-tab, .tab-item, .ctx-menu-item {
+  -webkit-tap-highlight-color: rgba(0,0,0,0.1);
+  touch-action: manipulation;
+}
+/* 스크롤 가능한 영역 터치 스크롤 */
+.pt-list-container, .rx-table-wrap, .wl-exam-table, 
+.wl-op-table, .wl-notice-table, #roomDetailBody, #ptRoomListBody {
+  -webkit-overflow-scrolling: touch;
+}
+body { font-family: 'Noto Sans KR', sans-serif; background: #fff; overflow: hidden; height: 100vh; font-size: 12px; }
+
+/* ═══════════════════════════════════
+   LOGIN SCREEN
+═══════════════════════════════════ */
+#loginScreen {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; flex-direction: column;
+}
+.lp-left {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 73%;
+  background: linear-gradient(135deg, #01338c 0%, #0055c4 40%, #0077e6 70%, #005bb5 100%);
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+#circuitCanvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.35; }
+.lp-glow {
+  position: absolute; width: 380px; height: 380px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,160,255,0.25) 0%, rgba(0,100,200,0.1) 50%, transparent 75%);
+  animation: glowPulse 3s ease-in-out infinite;
+}
+@keyframes glowPulse { 0%,100%{transform:scale(1);opacity:.8} 50%{transform:scale(1.08);opacity:1} }
+.lp-content { position: relative; z-index: 10; text-align: center; color: white; }
+.lp-logo { font-size: 58px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 0 40px rgba(100,200,255,0.6); margin-bottom: 8px; }
+.lp-sub { font-size: 11.5px; letter-spacing: 2.5px; color: #7dd3fc; font-weight: 500; margin-bottom: 20px; }
+.lp-div { width: 1px; height: 28px; background: rgba(125,211,252,0.4); margin: 0 auto 20px; }
+.lp-hosp { font-size: 13px; color: rgba(255,255,255,0.75); margin-bottom: 4px; }
+.lp-hosp-bold { font-size: 17px; font-weight: 700; color: #fff; letter-spacing: 1px; }
+
+.lp-right {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 27%; min-width: 300px;
+  background: #fff; display: flex; flex-direction: column; align-items: stretch;
+  justify-content: center; padding: 0 40px; box-shadow: -4px 0 24px rgba(0,0,0,0.15); z-index: 10;
+}
+.lp-close {
+  position: absolute; top: 0; right: 0; width: 44px; height: 44px;
+  background: #555; color: white; font-size: 18px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.lp-logo-title { font-size: 32px; font-weight: 900; color: #1a1a1a; letter-spacing: 2px; text-align: center; margin-bottom: 5px; }
+.lp-logo-sub { font-size: 12px; color: #555; text-align: center; margin-bottom: 28px; }
+.lp-input-wrap { position: relative; margin-bottom: 10px; }
+.lp-input {
+  width: 100%; height: 42px; border: 1px solid #ccc; background: #f5f5f5;
+  padding: 0 14px; font-size: 14px; font-family: 'Noto Sans KR', sans-serif;
+  color: #333; outline: none; transition: border-color .15s, background .15s;
+}
+.lp-input:focus { border-color: #00b38a; background: #fff; box-shadow: 0 0 0 3px rgba(0,179,138,.12); }
+.lp-input::placeholder { color: #aaa; font-size: 13px; }
+.lp-eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #999; font-size: 15px; }
+.lp-remember { display: flex; align-items: center; gap: 7px; margin: 8px 0 14px; font-size: 13px; color: #555; cursor: pointer; }
+.lp-remember input { width: 15px; height: 15px; accent-color: #00b38a; }
+.lp-btn {
+  width: 100%; height: 46px; background: #00b38a; color: white; border: none;
+  font-size: 16px; font-weight: 700; font-family: 'Noto Sans KR', sans-serif;
+  letter-spacing: 3px; cursor: pointer; transition: background .15s;
+}
+.lp-btn:hover { background: #009c78; }
+.lp-tmplink { font-size: 12.5px; color: #1a5fd6; cursor: pointer; text-decoration: underline; margin-top: 12px; }
+.lp-hosp-area { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 32px; padding-top: 24px; border-top: 1px solid #eee; }
+.lp-cross { width: 38px; height: 38px; position: relative; flex-shrink: 0; }
+.lp-cross::before, .lp-cross::after { content: ''; position: absolute; background: #0055c4; border-radius: 2px; }
+.lp-cross::before { width: 38px; height: 13px; top: 50%; left: 0; transform: translateY(-50%); }
+.lp-cross::after { width: 13px; height: 38px; left: 50%; top: 0; transform: translateX(-50%); }
+.lp-hname-kr { font-size: 16px; font-weight: 700; color: #0055c4; }
+.lp-hname-en { font-size: 9px; color: #0055c4; letter-spacing: .5px; }
+.lp-error { background: #fff0f0; border: 1px solid #f5a0a0; color: #c0392b; font-size: 12.5px; padding: 8px 12px; margin-bottom: 10px; display: none; }
+.lp-error.show { display: block; }
+.lp-loading {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,51,140,.85); z-index: 100;
+  flex-direction: column; align-items: center; justify-content: center; color: white;
+}
+.lp-loading.show { display: flex; }
+.lp-spinner { width: 48px; height: 48px; border: 4px solid rgba(255,255,255,.2); border-top-color: #00b38a; border-radius: 50%; animation: spin .8s linear infinite; margin-bottom: 18px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.lp-bottom {
+  position: fixed; bottom: 0; left: 0; right: 0; height: 34px;
+  background: rgba(0,0,0,.72); color: #ccc; font-size: 12px;
+  display: flex; align-items: center; padding: 0 20px; z-index: 20;
+}
+
+/* ═══════════════════════════════════
+   MAIN SCREEN
+═══════════════════════════════════ */
+#mainScreen { display: none; flex-direction: column; height: 100vh; }
+#mainScreen.show { display: flex; }
+
+/* Title bar */
+.title-bar {
+  background: #3a8a8a; color: white; height: 22px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 8px; font-size: 11px; flex-shrink: 0;
+}
+.title-bar-left { display: flex; align-items: center; gap: 8px; }
+.title-sys { font-weight: 700; font-size: 12px; }
+.title-info { color: #d0f0f0; font-size: 11px; }
+.title-bar-right { display: flex; align-items: center; gap: 6px; }
+.title-icon { font-size: 13px; cursor: pointer; opacity: .8; }
+.title-icon:hover { opacity: 1; }
+.title-user { background: rgba(0,0,0,.2); padding: 1px 8px; border-radius: 2px; font-size: 11px; }
+.title-winbtn { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; cursor: pointer; }
+.title-winbtn.red { background: #e55; color: white; }
+.title-winbtn.gray { background: rgba(255,255,255,.3); }
+
+/* Menu bar */
+.menu-bar {
+  background: #4a9999; height: 28px; display: flex; align-items: center;
+  padding: 0 4px; gap: 0; flex-shrink: 0; border-bottom: 1px solid #3a8080;
+}
+.menu-item {
+  padding: 0 10px; height: 28px; display: flex; align-items: center;
+  color: white; font-size: 12px; font-weight: 500; cursor: pointer;
+  white-space: nowrap; transition: background .1s;
+}
+.menu-item:hover { background: rgba(0,0,0,.15); }
+.menu-item.active { background: rgba(0,0,0,.2); font-weight: 700; }
+.menu-item.home { background: #2a7070; }
+
+/* Sub menu bar */
+.submenu-bar {
+  background: #5aacac; height: 26px; display: flex; align-items: center;
+  padding: 0 4px 0 126px; gap: 0; flex-shrink: 0; border-bottom: 1px solid #4a9595;
+}
+.submenu-item {
+  padding: 0 12px; height: 26px; display: flex; align-items: center;
+  color: white; font-size: 11.5px; cursor: pointer; white-space: nowrap;
+  transition: background .1s;
+}
+.submenu-item:hover { background: rgba(0,0,0,.12); }
+.submenu-item.active { background: rgba(0,0,0,.18); font-weight: 600; }
+
+/* Body area */
+.body-area { display: flex; flex: 1; overflow: hidden; }
+
+/* Left sidebar */
+.left-sidebar {
+  width: 228px; flex-shrink: 0; background: #f0f5f5;
+  border-right: 1px solid #c5d8d8; display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+/* Patient search area */
+.pt-search-area {
+  background: #4a9999; padding: 5px 6px; display: flex; align-items: center; gap: 4px;
+}
+.pt-icon { width: 22px; height: 22px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #4a9999; flex-shrink: 0; }
+.pt-search-label { color: white; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.pt-search-input {
+  flex: 1; height: 22px; border: 1px solid #aaa; padding: 0 5px;
+  font-size: 11px; font-family: 'Noto Sans KR', sans-serif; background: #fff;
+}
+.pt-search-btn {
+  height: 22px; padding: 0 8px; background: #2a6060; color: white;
+  border: none; font-size: 11px; font-family: 'Noto Sans KR', sans-serif; cursor: pointer;
+}
+
+/* Patient info card */
+.pt-info-card {
+  background: #e8f2f2; border-bottom: 1px solid #c5d8d8; padding: 6px 8px;
+}
+.pt-info-row { display: flex; align-items: center; gap: 4px; margin-bottom: 3px; }
+.pt-badge {
+  font-size: 10px; padding: 1px 6px; border-radius: 2px; font-weight: 600; cursor: pointer;
+}
+.pt-badge.blue { background: #1a6fa8; color: white; }
+.pt-badge.teal { background: #4a9999; color: white; }
+.pt-badge.red { background: #c0392b; color: white; }
+.pt-name-large { font-size: 13px; font-weight: 700; color: #1a1a1a; }
+.pt-info-text { font-size: 11px; color: #555; }
+.pt-info-text span { color: #1a6fa8; font-weight: 600; }
+
+.pt-detail-area { padding: 6px 8px; border-bottom: 1px solid #c5d8d8; }
+.pt-detail-row { display: flex; justify-content: space-between; font-size: 11px; color: #444; margin-bottom: 2px; }
+.pt-detail-label { color: #777; }
+
+/* Quick action icons */
+.quick-icons {
+  display: flex; align-items: center; gap: 4px; padding: 5px 8px;
+  border-bottom: 1px solid #c5d8d8; background: #e8f2f2;
+}
+.qi {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; cursor: pointer; border: 1px solid #aaa; background: #fff;
+  transition: all .15s;
+}
+.qi:hover { background: #4a9999; color: white; border-color: #4a9999; }
+
+/* Dx area */
+.dx-area { padding: 6px 8px; border-bottom: 1px solid #c5d8d8; }
+.dx-row { display: flex; align-items: center; justify-content: space-between; font-size: 11px; margin-bottom: 3px; }
+.dx-label { color: #777; width: 50px; flex-shrink: 0; }
+.dx-value { flex: 1; color: #222; font-weight: 500; }
+.dx-arrow { color: #4a9999; cursor: pointer; }
+
+/* Ward filter */
+.ward-filter {
+  background: #4a9999; padding: 4px 6px; display: flex; align-items: center; gap: 4px;
+  margin-top: 4px;
+}
+.ward-select {
+  height: 20px; border: 1px solid #aaa; font-size: 11px;
+  font-family: 'Noto Sans KR', sans-serif; background: #fff; padding: 0 3px;
+}
+.ward-search-btn {
+  width: 22px; height: 20px; background: #2a6060; border: none;
+  color: white; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+
+/* Patient list */
+.pt-list-container { flex: 1; overflow-y: auto; }
+.pt-list-header {
+  display: grid; grid-template-columns: 44px 60px 44px 36px 36px 28px;
+  background: #c5d8d8; border-bottom: 1px solid #b0c8c8;
+  font-size: 10px; font-weight: 700; color: #444;
+}
+.pt-list-header div, .pt-list-row div { padding: 3px 2px; white-space: nowrap; overflow: hidden; }
+.pt-list-row {
+  display: grid; grid-template-columns: 44px 60px 44px 36px 36px 28px;
+  border-bottom: 1px solid #dde8e8; cursor: pointer; transition: background .1s;
+}
+.pt-list-row:hover { background: #d8eeee; }
+.pt-list-row.selected { background: #ff8c00 !important; }
+.pt-list-row.selected div { color: white !important; }
+.pt-list-row .bed-cell { font-weight: 700; color: #1a1a1a; font-size: 11px; }
+.pt-list-row .reg-cell { color: #1a6fa8; font-size: 10px; cursor: pointer; }
+.pt-list-row .reg-cell:hover { text-decoration: underline; }
+.pt-list-row .name-cell { color: #1a1a1a; font-size: 11px; font-weight: 500; }
+.pt-list-row .doc-cell { font-size: 10px; color: #555; }
+.pt-list-row .dept-cell { font-size: 9px; color: #777; }
+
+/* Status indicators */
+.status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 2px; }
+.dot-green { background: #27ae60; }
+.dot-red { background: #e74c3c; }
+.dot-blue { background: #2980b9; }
+
+/* List footer */
+.pt-list-footer {
+  padding: 4px 8px; background: #e8f2f2; border-top: 1px solid #c5d8d8;
+  display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+}
+.pt-count { font-size: 11px; color: #333; font-weight: 600; }
+.pt-date-input { height: 18px; border: 1px solid #aaa; font-size: 10px; padding: 0 3px; }
+
+/* Plus button */
+.plus-btn-bar {
+  background: #f0f5f5; border-top: 1px solid #c5d8d8; padding: 4px;
+  display: flex; justify-content: center; flex-shrink: 0;
+}
+.plus-btn {
+  width: 22px; height: 22px; border-radius: 50%; background: #4a9999; color: white;
+  border: none; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+}
+
+/* Right content area */
+.right-content {
+  flex: 1; background: #f5f8f8; overflow: hidden; display: flex; flex-direction: column;
+}
+#worklistScreen { flex: 1; min-width: 0; }
+.right-placeholder {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  color: #aaa; font-size: 14px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: #e8f2f2; }
+::-webkit-scrollbar-thumb { background: #9acaca; border-radius: 99px; }
+
+/* ── 상단 탭바 ── */
+.tab-bar {
+  display: flex;
+  align-items: flex-end;
+  background: #2e7878;
+  height: 28px;
+  padding: 0 4px 0 4px;
+  gap: 2px;
+  flex-shrink: 0;
+  border-bottom: 2px solid #1e6060;
+}
+.tab-bar .tab-user-icon {
+  color: rgba(255,255,255,0.6);
+  font-size: 15px;
+  padding: 0 8px 4px 4px;
+  flex-shrink: 0;
+}
+.tab-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 12px;
+  background: #4a9898;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 4px 4px 0 0;
+  border: 1px solid #3a8080;
+  border-bottom: none;
+  height: 23px;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+}
+.tab-item.active {
+  background: #5aacac;
+  border-color: #3a9090;
+}
+.tab-item:hover { background: #55a5a5; }
+.tab-item .tab-close {
+  font-size: 11px;
+  color: rgba(255,255,255,0.65);
+  cursor: pointer;
+  padding: 1px 3px;
+  border-radius: 2px;
+  line-height: 1;
+}
+.tab-item .tab-close:hover {
+  background: rgba(255,255,255,0.25);
+  color: white;
+}
+.tab-add {
+  width: 18px; height: 18px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 3px;
+  color: rgba(255,255,255,0.8);
+  font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  margin-left: 2px;
+  margin-bottom: 3px;
+  flex-shrink: 0;
+}
+.tab-add:hover { background: rgba(255,255,255,0.25); }
+
+/* ── 병동업무 드롭다운 ── */
+.bd-dropdown {
+  display: none;
+  position: fixed;
+  top: 72px; /* title(22) + menu(28) + sub(26) - subはここでは関係ない */
+  background: #fff;
+  border: 1px solid #b0c8c8;
+  box-shadow: 2px 4px 12px rgba(0,0,0,0.15);
+  z-index: 500;
+  min-width: 220px;
+  font-size: 12px;
+}
+.bd-dropdown.open { display: block; }
+.bd-dd-item {
+  padding: 6px 14px;
+  cursor: pointer;
+  color: #222;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #f0f0f0;
+  white-space: nowrap;
+}
+.bd-dd-item:hover { background: #e8f5f5; color: #4a9999; }
+.bd-dd-item.highlight { color: #1a7fa8; font-weight: 600; }
+.bd-dd-item.section { background: #f5f5f5; color: #777; font-size: 11px; font-weight: 700; padding: 4px 14px; cursor: default; border-bottom: 1px solid #ddd; }
+.bd-dd-item .dd-icon { font-size: 10px; color: #aaa; }
+
+/* ── 간호단위 WORKLIST 화면 ── */
+#worklistScreen {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+#worklistScreen.show { display: flex; }
+
+.wl-toolbar {
+  background: #f0f5f5;
+  border-bottom: 1px solid #c5d8d8;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.wl-toolbar label { font-size: 11px; display: flex; align-items: center; gap: 3px; }
+.wl-toolbar select, .wl-toolbar input[type=date] {
+  height: 22px; border: 1px solid #aaa; font-size: 11px;
+  font-family: 'Noto Sans KR', sans-serif; padding: 0 4px; background: #fff;
+}
+.wl-btn {
+  padding: 3px 10px; font-size: 11px; font-family: 'Noto Sans KR', sans-serif;
+  border: none; cursor: pointer; border-radius: 2px; font-weight: 600;
+}
+.wl-btn.teal { background: #4a9999; color: white; }
+.wl-btn.green { background: #27ae60; color: white; }
+.wl-btn.gray { background: #aaa; color: white; }
+.wl-btn.blue { background: #1a6fa8; color: white; }
+.wl-btn.red { background: #e74c3c; color: white; }
+
+.wl-tabs {
+  display: flex;
+  border-bottom: 1px solid #c5d8d8;
+  background: #e8f2f2;
+  flex-shrink: 0;
+}
+.wl-tab {
+  padding: 5px 20px; font-size: 12px; font-weight: 600;
+  cursor: pointer; border-right: 1px solid #c5d8d8; color: #555;
+}
+.wl-tab:hover { background: #d5eaea; }
+.wl-tab.active { background: #fff; color: #1a6fa8; border-bottom: 2px solid #1a6fa8; margin-bottom: -1px; }
+
+.wl-body {
+  display: flex; flex: 1; overflow: hidden;
+}
+
+/* 검사/수술 테이블 */
+.wl-main {
+  flex: 3; display: flex; flex-direction: column; overflow: hidden;
+  border-right: 1px solid #c5d8d8;
+}
+.wl-section-title {
+  background: #e8f2f2; border-bottom: 1px solid #c5d8d8;
+  padding: 4px 10px; font-size: 12px; font-weight: 700; color: #333;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.wl-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.wl-table th {
+  background: #d0e8e8; padding: 4px 6px;
+  border: 1px solid #b0d0d0; text-align: center;
+  font-size: 10px; font-weight: 700; color: #444;
+  white-space: nowrap; position: sticky; top: 0; z-index: 1;
+}
+.wl-table td {
+  padding: 3px 5px; border: 1px solid #dde8e8;
+  font-size: 11px; white-space: nowrap; overflow: hidden;
+}
+.wl-table tr:hover td { background: #eef7f7; }
+.wl-table tr.selected td { background: #d0eef0 !important; }
+.wl-table tr.strikethrough td { text-decoration: line-through; color: #999; }
+
+/* 전실 패널 */
+.wl-right {
+  flex: 2; min-width: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: #f8fbfb;
+}
+.wl-right-tabs {
+  display: flex; border-bottom: 1px solid #c5d8d8; flex-shrink: 0;
+}
+.wl-right-tab {
+  flex: 1; padding: 5px 4px; text-align: center;
+  font-size: 11px; font-weight: 600; cursor: pointer;
+  background: #e8f2f2; color: #555;
+  border-right: 1px solid #c5d8d8;
+}
+.wl-right-tab:last-child { border-right: none; }
+.wl-right-tab.active { background: #fff; color: #1a6fa8; border-bottom: 2px solid #1a6fa8; margin-bottom: -1px; }
+
+.wl-transfer-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.wl-transfer-table th {
+  background: #d0e8e8; padding: 4px 5px;
+  border: 1px solid #b0d0d0; font-size: 10px; font-weight: 700;
+  text-align: center; white-space: nowrap;
+}
+.wl-transfer-table td {
+  padding: 3px 5px; border: 1px solid #dde8e8; font-size: 11px;
+}
+.wl-transfer-table tr:hover td { background: #eef7f7; }
+
+/* 공지사항 */
+.wl-notice {
+  flex: 1; overflow-y: auto; border-top: 1px solid #c5d8d8;
+}
+.wl-notice-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.wl-notice-table th {
+  background: #d0e8e8; padding: 3px 6px;
+  border: 1px solid #b0d0d0; font-size: 10px; font-weight: 700; text-align: center;
+}
+.wl-notice-table td { padding: 3px 6px; border: 1px solid #dde8e8; }
+.wl-notice-table .star { color: #e74c3c; font-size: 12px; }
+.wl-scroll { overflow-y: auto; flex: 1; }
+
+/* ── 우클릭 컨텍스트 메뉴 ── */
+.ctx-menu {
+  display: none;
+  position: fixed;
+  background: #fff;
+  border: 1px solid #b0c0c0;
+  box-shadow: 3px 3px 10px rgba(0,0,0,0.2);
+  z-index: 9000;
+  min-width: 160px;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 12px;
+}
+.ctx-menu.show { display: block; }
+.ctx-menu-item {
+  padding: 6px 16px;
+  cursor: pointer;
+  color: #222;
+  white-space: nowrap;
+  border-bottom: 1px solid #f0f0f0;
+}
+.ctx-menu-item:hover { background: #e8f5f5; color: #1a6fa8; }
+.ctx-menu-item.section {
+  background: #f5f5f5; color: #888; font-size: 11px;
+  padding: 4px 16px; cursor: default;
+}
+.ctx-menu-item:last-child { border-bottom: none; }
+
+</style>
+</head>
+<body>
+
+<!-- ═══════ LOGIN SCREEN ═══════ -->
+<div id="loginScreen">
+  <div class="lp-left">
+    <canvas id="circuitCanvas"></canvas>
+    <div class="lp-glow"></div>
+    <div class="lp-content">
+      <div class="lp-logo">INPHIS</div>
+      <div class="lp-sub">INJE PAIK HOSPITAL INFORMATION SYSTEM</div>
+      <div class="lp-div"></div>
+      <div class="lp-hosp">상계백병원 의료정보서비스</div>
+      <div class="lp-hosp-bold">인피스</div>
+      <svg width="280" height="50" style="margin-top:28px;opacity:0.7;">
+        <polyline fill="none" stroke="#7dd3fc" stroke-width="2"
+          points="0,25 20,25 30,25 38,5 46,45 54,25 70,25 90,25 100,25 108,5 116,45 124,25 140,25 160,25 168,5 176,45 184,25 200,25 220,25 228,5 236,45 244,25 280,25"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="lp-right">
+    <div class="lp-close">✕</div>
+    <div class="lp-logo-title">INPHIS</div>
+    <div class="lp-logo-sub">백병원 통합의료정보서비스</div>
+    <div class="lp-error" id="loginError">아이디와 비밀번호를 입력해주세요.</div>
+    <div class="lp-input-wrap">
+      <input class="lp-input" id="inputId" type="text" placeholder="아이디"
+             onkeydown="if(event.key==='Enter')document.getElementById('inputPw').focus()">
+    </div>
+    <div class="lp-input-wrap">
+      <input class="lp-input" id="inputPw" type="password" placeholder="비밀번호"
+             onkeydown="if(event.key==='Enter')doLogin()">
+      <span class="lp-eye" onclick="togglePw()">👁</span>
+    </div>
+    <div class="lp-input-wrap">
+      <input class="lp-input" type="password" placeholder="인증서 비밀번호"
+             onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <label class="lp-remember">
+      <input type="checkbox" id="rememberChk"> 아이디 저장
+    </label>
+    <button class="lp-btn" onclick="doLogin()">LOGIN</button>
+    <div class="lp-tmplink">임시비밀번호발급</div>
+    <div class="lp-hosp-area">
+      <div class="lp-cross"></div>
+      <div>
+        <div class="lp-hname-kr">인제대학교백병원</div>
+        <div class="lp-hname-en">INJE UNIVERSITY PAIK HOSPITAL</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp-bottom">
+    임직원을 위한 시스템으로서 인가된 분만 사용할 수 있습니다. 불법으로 사용시에는 법적 제재를 받을 수 있습니다.
+  </div>
+
+  <div class="lp-loading" id="loadingOverlay">
+    <div class="lp-spinner"></div>
+    <div style="font-size:15px;letter-spacing:1px;">시스템에 연결 중입니다...</div>
+  </div>
+</div>
+
+<!-- ═══════ MAIN SCREEN ═══════ -->
+<div id="mainScreen">
+
+  <!-- Title bar -->
+  <div class="title-bar">
+    <div class="title-bar-left">
+      <span class="title-sys">INPHIS 통합의료정보시스템</span>
+      <span class="title-info">운영(상계) &nbsp; <span id="titleNurse">서숙명</span> &nbsp; 200.200.3.114/20-1123</span>
+    </div>
+    <div class="title-bar-right">
+      <span class="title-icon">💬</span>
+      <span class="title-icon">📋</span>
+      <span class="title-icon">🔔</span>
+      <span class="title-icon">📁</span>
+      <span class="title-icon">✉️</span>
+      <span class="title-icon">🔍</span>
+      <span class="title-icon">✂️</span>
+      <span class="title-icon">⚙️</span>
+      <span class="title-icon">🔗</span>
+      <span class="title-user">NRD 간호국 &nbsp;<span id="titleUser">서숙명</span> ▼</span>
+      <span class="title-user">기본워크스페이스 ▼</span>
+      <span class="title-winbtn gray">⊟</span>
+      <span class="title-winbtn gray">⊡</span>
+      <span class="title-winbtn red">✕</span>
+    </div>
+  </div>
+
+  <!-- Menu bar -->
+  <div class="menu-bar">
+    <div class="menu-item home">Home</div>
+    <div class="menu-item active">Menu ▾</div>
+    <div class="menu-item">최근사용</div>
+    <div class="menu-item">QPS보고</div>
+    <div class="menu-item">원내공통</div>
+    <div class="menu-item active" style="background:rgba(0,0,0,.25)">간호국</div>
+    <div class="menu-item">환자선택</div>
+    <div class="menu-item" onclick="toggleByeongdongMenu(event)" id="menuByeongdong" style="position:relative;">병동업무 ▾</div>
+    <div class="menu-item">중환자실</div>
+    <div class="menu-item">응급</div>
+    <div class="menu-item">처방</div>
+    <div class="menu-item">간호기록</div>
+    <div class="menu-item">외래</div>
+    <div class="menu-item">예약</div>
+    <div class="menu-item">협진</div>
+    <div class="menu-item">회송</div>
+    <div class="menu-item">주사/처치</div>
+    <div class="menu-item">진정</div>
+    <div class="menu-item">수술마취</div>
+    <div class="menu-item">투식</div>
+    <div class="menu-item">재택의료</div>
+    <div class="menu-item">심뇌혈관관리</div>
+    <div class="menu-item">중앙공급</div>
+    <div class="menu-item">자료조회</div>
+    <div class="menu-item">의무기록</div>
+    <div class="menu-item">관리자</div>
+  </div>
+
+  <!-- 병동업무 드롭다운 -->
+  <div class="bd-dropdown" id="bdDropdown">
+    <div class="bd-dd-item" onclick="closeBdMenu()">To-Do List <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">일정관리 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">투약라벨 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">환자검사 라벨 발행 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" style="border-top:none;"></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">간호활동 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item highlight" onclick="closeBdMenu()">병동별 간호활동 대상자 조회 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">재활치료 처방조회 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" style="border-top:none;"></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">식사발행 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">환자식사내역접수 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item section">간호단위 WORKLIST</div>
+    <div class="bd-dd-item highlight" onclick="openWorklist()">간호단위 WORKLIST <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">입원예정환자조회 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">심사요청 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">입원진료비 항목별 조회 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">퇴원환자 해피콜 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" style="border-top:none;"></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">병동일괄출력 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">병동일괄채혈(간호) <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">병실팀관리 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">욕창환자 관리리스트 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" style="border-top:none;"></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">신생아/분만 ▶</div>
+    <div class="bd-dd-item" style="border-top:none;"></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">인턴 WORKSHEET 현황 조회 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item highlight" onclick="closeBdMenu()">제증명 신청현황관리 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">사망자 확인서 출력 <span class="dd-icon">⊞</span></div>
+    <div class="bd-dd-item" onclick="closeBdMenu()">약품파손발생보고(공통) <span class="dd-icon">⊞</span></div>
+  </div>
+
+  <!-- Sub menu -->
+  <div class="submenu-bar">
+    <div class="submenu-item active">간호행정/교육</div>
+    <div class="submenu-item">연명/장기이식</div>
+    <div class="submenu-item">당직표</div>
+    <div class="submenu-item">의사소통</div>
+    <div class="submenu-item">통계</div>
+    <div class="submenu-item">재활</div>
+  </div>
+
+  <!-- 탭바 -->
+  <div class="tab-bar" id="mainTabBar">
+    <span class="tab-user-icon">👤</span>
+    <!-- 탭들은 JS로 동적 추가 -->
+    <div class="tab-add" onclick="addNewTab()">+</div>
+  </div>
+
+<!-- Body -->
+  <div class="body-area">
+
+    <!-- Left sidebar -->
+    <div class="left-sidebar">
+
+      <!-- Patient search -->
+      <div class="pt-search-area" style="background:#2e7878;padding:4px 6px;display:flex;align-items:center;gap:4px;">
+        <div style="color:white;font-size:16px;">👤</div>
+        <span style="color:rgba(255,255,255,0.8);font-size:10px;white-space:nowrap;">등록번호</span>
+        <input class="pt-search-input" id="ptSearchInput" placeholder="등록번호" 
+               style="flex:1;height:20px;border:1px solid #aac;font-size:11px;padding:0 4px;font-family:'Noto Sans KR',sans-serif;"
+               onkeydown="if(event.key==='Enter')searchPatient()">
+        <button class="pt-search-btn" onclick="searchPatient()" 
+                style="padding:2px 8px;background:#27ae60;color:white;border:none;font-size:11px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">조회</button>
+      </div>
+
+      <!-- Patient info card (실제 INPHIS 스타일) -->
+      <div id="ptInfoCard" style="background:#e4f0f0;border-bottom:1px solid #b0c8c8;padding:7px 8px 5px;font-family:'Noto Sans KR',sans-serif;">
+
+        <!-- 1행: 입원뱃지 + 등록번호 (빨간박스 제거, 뱃지 없음) -->
+        <div style="display:flex;align-items:center;gap:4px;margin-bottom:5px;">
+          <span style="font-size:10px;font-weight:700;color:white;background:#1a6fa8;padding:2px 7px;border-radius:2px;">입원</span>
+          <span id="ptRegNo" style="font-size:11px;color:#222;font-weight:700;flex:1;margin-left:3px;">----</span>
+        </div>
+
+        <!-- 2행: A+☆ + 등록번호 + 이름/성별 + [외래/병동/응급 세로] -->
+        <div style="display:flex;align-items:flex-start;gap:3px;margin-bottom:2px;">
+          <!-- 왼쪽: A+☆ + 등록번호 + 이름 -->
+          <div style="flex:1;min-width:0;">
+            <!-- A + ☆ + 등록번호 -->
+            <div style="display:flex;align-items:center;gap:3px;margin-bottom:2px;">
+              <span style="font-size:10px;color:#888;">A</span>
+              <span style="font-size:10px;color:#888;">+</span>
+              <span id="ptStar" onclick="toggleStar()" style="font-size:12px;color:#f0a500;cursor:pointer;">☆</span>
+              <span id="ptRegBadge" style="font-size:11px;font-weight:700;color:#1a1a1a;margin-left:1px;">----</span>
+            </div>
+            <!-- 이름 크게 -->
+            <div style="margin-bottom:2px;">
+              <span id="ptName" style="font-size:16px;font-weight:700;color:#1a1a1a;">----</span>
+              <span id="ptGender" style="font-size:11px;color:#555;margin-left:3px;"></span>
+            </div>
+            <!-- 성별/나이 -->
+            <div style="margin-bottom:2px;">
+              <span id="ptSexAge" style="font-size:11px;font-weight:600;color:#444;">M / --세</span>
+            </div>
+            <!-- 진료구분/본원 -->
+            <div style="margin-bottom:1px;">
+              <span id="ptCareType" style="font-size:10px;color:#555;">NPD /본원</span>
+            </div>
+            <!-- 의사명 -->
+            <div>
+              <span id="ptDocs" style="font-size:10px;color:#555;">---- / ----</span>
+            </div>
+          </div>
+
+          <!-- 오른쪽: 외래/병동/응급 세로 배열 -->
+          <div style="display:flex;flex-direction:column;gap:2px;flex-shrink:0;">
+            <span style="font-size:10px;background:#4a7ab0;color:white;padding:2px 6px;border-radius:2px;text-align:center;">외래</span>
+            <span style="font-size:10px;background:#4a9999;color:white;padding:2px 6px;border-radius:2px;text-align:center;">병동</span>
+            <span style="font-size:10px;background:#e74c3c;color:white;padding:2px 6px;border-radius:2px;text-align:center;">응급</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick icons - INPHIS 실제 스타일 -->
+      <div style="background:#d0e8e8;border-bottom:1px solid #b0c8c8;padding:5px 6px;display:flex;gap:3px;justify-content:space-around;align-items:center;">
+        <div title="검사결과" style="width:28px;height:28px;background:white;border:1px solid #8ab8b8;border-radius:3px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;">🔬</div>
+        <div title="웰니스" style="width:28px;height:28px;background:white;border:1px solid #8ab8b8;border-radius:3px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;">📊</div>
+        <div title="간호기록" style="width:28px;height:28px;background:white;border:1px solid #8ab8b8;border-radius:3px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;">📋</div>
+        <div title="처방인쇄" style="width:28px;height:28px;background:white;border:1px solid #8ab8b8;border-radius:3px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;">🖨️</div>
+        <div title="투약" style="width:28px;height:28px;background:white;border:1px solid #8ab8b8;border-radius:3px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;">💊</div>
+        <div title="활력징후" style="width:28px;height:28px;background:white;border:1px solid #8ab8b8;border-radius:3px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;">❤️</div>
+        <div title="추가" style="width:28px;height:28px;background:white;border:1px solid #8ab8b8;border-radius:3px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;font-weight:700;color:#4a9999;">+</div>
+      </div>
+
+      <!-- 병실 + 입원일자 정보 -->
+      <div style="background:#e8f4f4;border-bottom:1px solid #b0c8c8;padding:5px 8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;">
+          <span id="ptBedFull" style="font-size:12px;font-weight:700;color:#1a6fa8;">08W-0801-1</span>
+        </div>
+        <div style="display:flex;gap:16px;font-size:10px;color:#555;">
+          <div>
+            <span>입원일자</span>
+            <span id="ptAdmitDate" style="margin-left:4px;color:#333;">2026-02-19</span>
+            <span id="ptHD" style="margin-left:8px;color:#888;">HD 2</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:16px;font-size:10px;color:#555;margin-top:1px;">
+          <span>수술일자</span>
+          <span id="ptOpDate" style="margin-left:4px;color:#aaa;">|</span>
+          <span id="ptPOD" style="color:#aaa;">POD |</span>
+        </div>
+      </div>
+
+      <!-- 임상진단 / 수술명 -->
+      <div style="border-bottom:1px solid #b0c8c8;">
+        <div style="display:flex;align-items:center;padding:4px 8px;border-bottom:1px solid #e0ecec;cursor:pointer;">
+          <span style="font-size:10px;color:#555;min-width:44px;">임상진단</span>
+          <span id="ptDx" style="font-size:10px;color:#1a1a1a;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">----</span>
+          <span style="font-size:11px;color:#aaa;">›</span>
+        </div>
+        <div style="display:flex;align-items:center;padding:4px 8px;cursor:pointer;">
+          <span style="font-size:10px;color:#555;min-width:44px;">수술명</span>
+          <span id="ptOp" style="font-size:10px;color:#aaa;flex:1;">----</span>
+          <span style="font-size:11px;color:#aaa;">›</span>
+        </div>
+      </div>
+
+      <!-- 병동 드롭다운 -->
+      <div style="padding:3px 6px;border-bottom:1px solid #b0c8c8;">
+        <select style="width:100%;height:20px;border:1px solid #aac;font-size:10px;font-family:'Noto Sans KR',sans-serif;background:#f8fbfb;">
+          <option>300205 - 8층병동</option>
+        </select>
+      </div>
+
+      <!-- 위험도 뱃지 -->
+      <div style="padding:4px 6px;border-bottom:1px solid #b0c8c8;display:flex;gap:3px;flex-wrap:wrap;">
+        <span id="ptRiskFall" style="font-size:9px;background:#e74c3c;color:white;padding:2px 5px;border-radius:2px;cursor:pointer;">낙상고위험</span>
+        <span style="font-size:9px;background:#888;color:white;padding:2px 5px;border-radius:2px;cursor:pointer;">연명의료</span>
+        <span style="font-size:9px;background:#27ae60;color:white;padding:2px 5px;border-radius:2px;cursor:pointer;">자살1호</span>
+        <span style="font-size:9px;background:#e67e22;color:white;padding:2px 5px;border-radius:2px;cursor:pointer;">욕</span>
+      </div>
+
+      <!-- 버튼 그룹들 (실제 INPHIS 순서) -->
+      <div style="padding:3px 4px;border-bottom:1px solid #b0c8c8;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:2px;">
+        <button style="padding:3px 1px;font-size:9px;background:#4a8888;color:white;border:none;cursor:pointer;border-radius:2px;font-family:'Noto Sans KR',sans-serif;">건강보험</button>
+        <button style="padding:3px 1px;font-size:9px;background:#4a8888;color:white;border:none;cursor:pointer;border-radius:2px;font-family:'Noto Sans KR',sans-serif;">CP적용</button>
+        <button style="padding:3px 1px;font-size:9px;background:#4a8888;color:white;border:none;cursor:pointer;border-radius:2px;font-family:'Noto Sans KR',sans-serif;">체크리스트</button>
+        <button style="padding:3px 1px;font-size:9px;background:#4a8888;color:white;border:none;cursor:pointer;border-radius:2px;font-family:'Noto Sans KR',sans-serif;">신포괄</button>
+      </div>
+      <div style="padding:3px 4px;border-bottom:1px solid #b0c8c8;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:2px;">
+        <button style="padding:3px 1px;font-size:9px;background:#4a8888;color:white;border:none;cursor:pointer;border-radius:2px;font-family:'Noto Sans KR',sans-serif;">CVR</button>
+        <button style="padding:3px 1px;font-size:9px;background:#4a8888;color:white;border:none;cursor:pointer;border-radius:2px;font-family:'Noto Sans KR',sans-serif;">연명의료</button>
+        <button style="padding:3px 1px;font-size:9px;background:#4a8888;color:white;border:none;cursor:pointer;border-radius:2px;font-family:'Noto Sans KR',sans-serif;">Refer</button>
+        <button style="padding:3px 1px;font-size:9px;background:#4a8888;color:white;border:none;cursor:pointer;border-radius:2px;font-family:'Noto Sans KR',sans-serif;">ITS/DUR</button>
+      </div>
+      <div style="padding:3px 4px;border-bottom:1px solid #b0c8c8;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:2px;">
+        <button style="padding:3px 1px;font-size:9px;background:#4a8888;color:white;border:none;cursor:pointer;border-radius:2px;font-family:'Noto Sans KR',sans-serif;">사생활보호</button>
+        <button style="padding:3px 1px;font-size:9px;background:#4a8888;color:white;border:none;cursor:pointer;border-radius:2px;font-family:'Noto Sans KR',sans-serif;">방사선선량</button>
+        <button style="padding:3px 1px;font-size:9px;background:#4a8888;color:white;border:none;cursor:pointer;border-radius:2px;font-family:'Noto Sans KR',sans-serif;">임상대상</button>
+        <button style="padding:3px 1px;font-size:9px;background:#4a8888;color:white;border:none;cursor:pointer;border-radius:2px;font-family:'Noto Sans KR',sans-serif;">의료원</button>
+      </div>
+      <div style="padding:3px 4px;border-bottom:1px solid #b0c8c8;display:grid;grid-template-columns:1fr 1fr;gap:2px;">
+        <button style="padding:3px 1px;font-size:9px;background:#4a8888;color:white;border:none;cursor:pointer;border-radius:2px;font-family:'Noto Sans KR',sans-serif;">DeepCARS</button>
+        <button style="padding:3px 1px;font-size:9px;background:#4a8888;color:white;border:none;cursor:pointer;border-radius:2px;font-family:'Noto Sans KR',sans-serif;">수혈주의</button>
+      </div>
+
+      <!-- Ward filter -->
+      <div class="ward-filter">
+        <span style="color:white;font-size:11px;font-weight:600;">병종</span>
+        <select class="ward-select" id="wardSelect" onchange="filterWard()">
+          <option value="08">08W</option>
+          <option value="07">07W</option>
+          <option value="09">09W</option>
+          <option value="10">10W</option>
+          <option value="11">11W</option>
+        </select>
+        <span style="color:white;font-size:11px;font-weight:600;">팀</span>
+        <select class="ward-select">
+          <option>팀 ▾</option>
+          <option>A팀</option><option>B팀</option>
+        </select>
+        <span style="color:white;font-size:11px;font-weight:600;">Duty</span>
+        <select class="ward-select">
+          <option>D</option><option>E</option><option>N</option>
+        </select>
+        <button class="ward-search-btn" onclick="filterWard()">🔍</button>
+      </div>
+
+      <!-- Patient list header -->
+      <div class="pt-list-header">
+        <div>병실</div>
+        <div>등록번호</div>
+        <div>성명</div>
+        <div>주치</div>
+        <div>담당</div>
+        <div>과</div>
+      </div>
+
+      <!-- Patient list -->
+      <div class="pt-list-container" id="ptList"></div>
+
+      <!-- Footer -->
+      <div class="pt-list-footer">
+        <span class="pt-count" id="ptCount">▶총환자수: 0명</span>
+        <label style="display:flex;align-items:center;gap:4px;font-size:10px;">
+          <input type="checkbox"> 퇴원
+        </label>
+        <input class="pt-date-input" type="date" id="listDate" value="2026-02-20">
+        <div style="display:flex;gap:2px;">
+          <button style="height:18px;width:18px;border:1px solid #aaa;background:#fff;font-size:10px;cursor:pointer;">🗒</button>
+          <button style="height:18px;width:18px;border:1px solid #aaa;background:#fff;font-size:10px;cursor:pointer;">📊</button>
+        </div>
+      </div>
+
+      <div class="plus-btn-bar">
+        <button class="plus-btn">+</button>
+      </div>
+    </div>
+
+    <!-- Right content -->
+    <div class="right-content" id="rightContent">
+      <div class="right-placeholder" id="rightPlaceholder">
+        환자를 <strong style="color:#4a9999;margin:0 4px;">더블클릭</strong>하면 처방 내역이 표시됩니다.
+      </div>
+    </div>
+
+    <!-- 간호단위 WORKLIST 화면 (rightContent와 동급, 평소엔 숨김) -->
+    <div id="worklistScreen" style="display:none;flex:1;flex-direction:column;overflow:hidden;">
+        <!-- 워크리스트 내장 탭바 -->
+        <div style="display:flex;align-items:flex-end;background:#2e7878;height:28px;padding:0 4px;gap:2px;flex-shrink:0;border-bottom:2px solid #1e6060;">
+          <span style="color:rgba(255,255,255,0.6);font-size:15px;padding:0 8px 4px 4px;">👤</span>
+          <div style="display:flex;align-items:center;gap:6px;padding:0 10px 0 12px;background:#5aacac;color:white;font-size:11px;font-weight:600;cursor:pointer;border-radius:4px 4px 0 0;border:1px solid #3a9090;border-bottom:none;height:23px;white-space:nowrap;">
+            <span>간호단위 WORKLIST</span>
+            <span onclick="hideWorklistScreen()" style="font-size:11px;color:rgba(255,255,255,0.65);cursor:pointer;padding:1px 4px;border-radius:2px;" onmouseover="this.style.background='rgba(255,255,255,0.25)'" onmouseout="this.style.background='transparent'">✕</span>
+          </div>
+          <div style="width:18px;height:18px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);border-radius:3px;color:rgba(255,255,255,0.8);font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:2px;margin-bottom:3px;">+</div>
+        </div>
+        <!-- toolbar -->
+        <div class="wl-toolbar">
+          <span style="font-size:11px;font-weight:600;color:#333;">※ 조회일자 &lt;</span>
+          <input type="date" value="2026-02-20" id="wlDate">
+          <span style="font-size:11px;color:#555;">&gt;</span>
+          <label><input type="radio" name="wlType" value="병동" checked onchange="wlTypeChange()"> 병동</label>
+          <label><input type="radio" name="wlType" value="응급" onchange="wlTypeChange()"> 응급</label>
+          <label style="margin-left:4px;">▶ 병동
+            <select id="wlWard" style="margin-left:2px;">
+              <option>08W</option><option>07W</option><option>09W</option><option>10W</option>
+            </select>
+          </label>
+          <span style="font-size:11px;">📅</span>
+          <label>Team <select><option></option><option>A</option><option>B</option></select></label>
+          <label>Duty <select><option>*</option><option>D</option><option>E</option><option>N</option></select></label>
+          <span style="margin-left:auto;font-size:11px;">근무보고</span>
+          <select style="height:22px;border:1px solid #aaa;font-size:11px;"><option>무</option><option>유</option></select>
+          <button class="wl-btn teal" onclick="wlSearch()">조회</button>
+        </div>
+
+        <!-- Main tabs -->
+        <div class="wl-tabs">
+          <div class="wl-tab active" onclick="switchWlTab('exam',this)">검사/수술</div>
+          <div class="wl-tab" onclick="switchWlTab('admit',this)">입/퇴원,전입/전출</div>
+          <div class="wl-tab" onclick="switchWlTab('op',this)">수월</div>
+        </div>
+
+        <div class="wl-body">
+          <!-- 좌측: 검사/수술 테이블 -->
+          <div class="wl-main">
+
+            <!-- 검사 섹션 -->
+            <div class="wl-section-title">
+              검사
+              <div style="display:flex;gap:4px;align-items:center;">
+                <label style="font-size:10px;display:flex;align-items:center;gap:2px;"><input type="checkbox" checked> 병리제외</label>
+                <label style="font-size:10px;display:flex;align-items:center;gap:2px;"><input type="radio" name="examFilter" checked> 전체</label>
+                <label style="font-size:10px;display:flex;align-items:center;gap:2px;"><input type="radio" name="examFilter"> 미수령검사</label>
+                <label style="font-size:10px;display:flex;align-items:center;gap:2px;"><input type="radio" name="examFilter"> 완료된검사</label>
+                <button class="wl-btn teal" style="padding:2px 8px;font-size:10px;">출력</button>
+                <button class="wl-btn teal" style="padding:2px 8px;font-size:10px;">추가</button>
+              </div>
+            </div>
+
+            <div class="wl-scroll" style="max-height:45%;">
+              <table class="wl-table">
+                <thead>
+                  <tr>
+                    <th>병실·병상</th><th>등록번호</th><th>성명</th>
+                    <th>검사종류명</th><th>검사명</th><th>예약시간</th>
+                    <th>예약장소</th><th>메모</th><th>P</th>
+                    <th>전화</th><th>이송</th><th>완료</th>
+                    <th>진행상황</th><th>처방결과</th>
+                  </tr>
+                </thead>
+                <tbody id="examTableBody"></tbody>
+              </table>
+            </div>
+
+            <!-- 수술 섹션 -->
+            <div class="wl-section-title" style="margin-top:4px;">
+              수술
+              <button class="wl-btn blue" style="padding:2px 8px;font-size:10px;" onclick="showTransferModal()">이송호출</button>
+            </div>
+            <div class="wl-scroll" style="max-height:35%;">
+              <table class="wl-table">
+                <thead>
+                  <tr>
+                    <th>병실·병상</th><th>등록번호</th><th>성명</th>
+                    <th>수술명</th><th>수술시간</th><th>수술장소</th>
+                    <th>수술방</th><th>집도의</th><th>메모</th>
+                    <th>출발</th><th>도착</th>
+                  </tr>
+                </thead>
+                <tbody id="opTableBody"></tbody>
+              </table>
+            </div>
+
+            <!-- 하단 버튼 -->
+            <div style="padding:4px 6px;background:#e8f2f2;border-top:1px solid #c5d8d8;display:flex;gap:4px;flex-shrink:0;">
+              <button class="wl-btn teal" onclick="openByeongdongSet()">병동 SET 관리 ▶</button>
+              <button class="wl-btn teal">병동특성영역 ▶</button>
+              <button class="wl-btn teal" onclick="openTransferStatus()">이송현황 ▶</button>
+              <button class="wl-btn teal">이송호출 ▶</button>
+            </div>
+          </div>
+
+          <!-- 우측: 전실/전과·전동 + 공지사항 -->
+          <div class="wl-right">
+            <div class="wl-right-tabs">
+              <div class="wl-right-tab active" onclick="switchRightTab('transfer',this)">전실</div>
+              <div class="wl-right-tab" onclick="switchRightTab('dept',this)">전과/전동</div>
+              <button style="margin:3px;padding:2px 12px;font-size:11px;font-weight:700;background:white;color:#e74c3c;border:2px solid #e74c3c;cursor:pointer;font-family:'Noto Sans KR',sans-serif;" onclick="openNewTransfer()">신청</button>
+            </div>
+
+            <!-- 전실 테이블 -->
+            <div class="wl-scroll" style="max-height:220px;" id="transferPanel">
+              <table class="wl-transfer-table" style="width:100%;">
+                <thead>
+                  <tr style="background:#c8dcdc;">
+                    <th style="padding:4px 6px;border:1px solid #b0c8c8;font-size:10px;">등록번호</th>
+                    <th style="padding:4px 6px;border:1px solid #b0c8c8;font-size:10px;">성명</th>
+                    <th style="padding:4px 6px;border:1px solid #b0c8c8;font-size:10px;">현재병실</th>
+                    <th style="padding:4px 6px;border:1px solid #b0c8c8;font-size:10px;">예정병실</th>
+                    <th style="padding:4px 6px;border:1px solid #b0c8c8;font-size:10px;">신청일</th>
+                    <th style="padding:4px 6px;border:1px solid #b0c8c8;font-size:10px;">종료일</th>
+                  </tr>
+                </thead>
+                <tbody id="transferTableBody">
+                  <tr><td colspan="6" style="text-align:center;color:#aaa;padding:20px;font-size:11px;">&lt;No data to display&gt;</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 공지사항 -->
+            <div style="background:#e8f2f2;border-top:1px solid #c5d8d8;border-bottom:1px solid #c5d8d8;padding:4px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+              <span style="font-size:12px;font-weight:700;color:#333;">공지사항</span>
+              <button class="wl-btn teal" style="padding:2px 8px;font-size:10px;">등록</button>
+            </div>
+            <div class="wl-notice">
+              <table class="wl-notice-table" style="width:100%;">
+                <thead>
+                  <tr><th>번호</th><th>구분</th><th>중요도</th><th style="text-align:left;">제목</th><th>등록자</th></tr>
+                </thead>
+                <tbody id="noticeTableBody"></tbody>
+              </table>
+            </div>
+            <div style="padding:4px 6px;background:#e8f2f2;border-top:1px solid #c5d8d8;display:flex;gap:4px;justify-content:flex-end;flex-shrink:0;">
+              <button class="wl-btn gray">엑셀</button>
+              <button class="wl-btn teal">저장</button>
+              <button class="wl-btn teal">종료</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+  <!-- 우클릭 컨텍스트 메뉴 -->
+  <div class="ctx-menu" id="ctxMenu">
+    <div class="ctx-menu-item section">Caution 관리</div>
+    <div class="ctx-menu-item" onclick="openBedChange()">담당의/병상변경</div>
+    <div class="ctx-menu-item" onclick="closeCxtMenu()">SMS 보내기</div>
+    <div class="ctx-menu-item" onclick="closeCxtMenu()">상자전달의뢰</div>
+    <div class="ctx-menu-item" onclick="closeCxtMenu()">Notification</div>
+    <div class="ctx-menu-item" onclick="closeCxtMenu()">담당간호사 변경</div>
+    <div class="ctx-menu-item" onclick="closeCxtMenu()">비의학적 특이사항</div>
+  </div>
+
+<script>
+// ─────────────── PATIENT DATA ───────────────
+// 환자별 처방 데이터
+const PT_PRESCRIPTIONS = {
+  '01833971': {
+    basic: [
+      {no:1,name:'BR (Bed Rest)'},
+      {no:2,name:'Check V/S q [8] hrs'},
+      {no:3,name:'Check I/O q [8] hrs'},
+      {no:4,name:'Check BW [매일 아침 식전]'},
+      {no:5,name:'TD(환자요청식) 밥'},
+      {no:6,name:'Isolation (격리)\n※격리를 시행하십시오(VRE- 2026-02-19)'},
+    ],
+    meds: [
+      {no:7,  name:'Herben tab [30mg]',            dose:'1TAB 30mg  2회 ME',  state:'출고', t1:'18:00/', t2:'08:00/', note:'※ [급여]용량다양 CRD medication[고주의]'},
+      {no:8,  name:'Vastinan MR tab [35mg]',       dose:'1TAB 35mg  2회 ME',  state:'출고', t1:'18:00/', t2:'08:00/', note:'※ [급여]CRD medication'},
+      {no:9,  name:'Sigmart tab [5mg]',            dose:'1TAB 5mg   2회 ME',  state:'출고', t1:'18:00/', t2:'08:00/', note:'※ [급여]CRD medication[고주의][유사외관]'},
+      {no:10, name:'@Lipitor tab [40mg]',          dose:'1TAB 40mg  1회 NT8', state:'출고', t1:'08:00/', t2:'',       note:'※ [급여]용량다양 CRD medication[고주의]'},
+      {no:11, name:'Pyridoxine tab (신일) [50mg]', dose:'2TAB 100mg 2회 ME',  state:'출고', t1:'18:00/', t2:'08:00/', note:'※ [급여]유사외관[고주의]#2/7'},
+      {no:12, name:'@Plavix tab [75mg]',           dose:'1TAB 75mg  1회 NT8', state:'출고', t1:'08:00/', t2:'',       note:'※ [급여]유사외관 CRD medication[고주의]'},
+    ],
+    injection: [
+      {no:13, name:'※[1] [항암제] [취소]Cytarabine inj (화이자) [2000mg/20ml]', dose:'1.35Vial  2700mg  1회 IVF AL', state:'취소', note:'※ [급여][미확정]용량다양 [투약 스케줄-11:00][for 2 hours][고위험][Mix]', canceled:true},
+    ],
+    issues: ['감염전파 위험(caution 환자관리)','낙상위험성','감염위험(중심정맥관 관리)'],
+    meals: [{type:'환자식',meal:'조식',name:'밥',end:'2026-02-20'},{type:'환자식',meal:'중식',name:'TD(환자요청식) 밥',end:''},{type:'환자식',meal:'석식',name:'TD(환자요청식) 밥',end:''}],
+  },
+  '01191442': {
+    basic: [
+      {no:1,name:'Check V/S q [8] hrs'},
+      {no:2,name:'Check BS AC (혈당측정 식전)'},
+      {no:3,name:'Check BW [매일 아침 식전]'},
+      {no:4,name:'일반식 (당뇨식)'},
+    ],
+    meds: [
+      {no:5, name:'Metformin tab [500mg]', dose:'1TAB 500mg  3회 ME', state:'출고', t1:'08:00/', t2:'13:00/', note:'※ [급여] 혈당강하제 — 식사와 함께 복용'},
+      {no:6, name:'Jardiance tab [10mg]',  dose:'1TAB 10mg   1회 AM', state:'출고', t1:'08:00/', t2:'',       note:'※ [급여] SGLT-2 억제제[고주의]'},
+      {no:7, name:'Amlodipine tab [5mg]',  dose:'1TAB 5mg    1회 AM', state:'출고', t1:'08:00/', t2:'',       note:'※ [급여] 칼슘채널차단제'},
+    ],
+    injection: [
+      {no:8, name:'Insulin Glargine inj [300unit/mL]', dose:'10unit  1회 SQ', state:'출고', note:'※ [급여][고주의] 인슐린제제 — Double-check 필수', canceled:false},
+    ],
+    issues: ['혈당 조절 불량','낙상위험성'],
+    meals: [{type:'환자식',meal:'조식',name:'당*식',end:''},{type:'환자식',meal:'중식',name:'당*식',end:''},{type:'환자식',meal:'석식',name:'당*식',end:''}],
+  },
+  '02519221': {
+    basic: [
+      {no:1,name:'Check V/S q [4] hrs'},
+      {no:2,name:'Check SpO₂ (산소포화도 모니터링)'},
+      {no:3,name:'O₂ 2L/min via Nasal cannula PRN'},
+      {no:4,name:'Isolation (격리) — 비말주의'},
+    ],
+    meds: [
+      {no:5, name:'Augmentin tab [625mg]',  dose:'1TAB 625mg  2회 ME', state:'출고', t1:'08:00/', t2:'20:00/', note:'※ [급여] 항생제 — 알레르기 확인 필수'},
+      {no:6, name:'Mucolex syr [15mg/5mL]', dose:'10mL 3회 ME',        state:'출고', t1:'08:00/', t2:'14:00/', note:'※ [급여] 거담제'},
+    ],
+    injection: [
+      {no:7, name:'NS 100mL + Ceftriaxone inj [1g]', dose:'1vial  1회 IV drip', state:'출고', note:'※ [급여] 항생제 정맥주사 — 30분 이상 천천히', canceled:false},
+    ],
+    issues: ['비효율적 기도청결','가스교환장애','감염전파 위험'],
+    meals: [{type:'환자식',meal:'조식',name:'일*식',end:''},{type:'환자식',meal:'중식',name:'일*식',end:''},{type:'환자식',meal:'석식',name:'일*식',end:''}],
+  },
+};
+
+function getPatientPrescription(reg) {
+  if (PT_PRESCRIPTIONS[reg]) return PT_PRESCRIPTIONS[reg];
+  // 기본 템플릿
+  return {
+    basic: [
+      {no:1,name:'Check V/S q [8] hrs'},
+      {no:2,name:'Check BW [매일 아침 식전]'},
+      {no:3,name:'일*식'},
+    ],
+    meds: [
+      {no:4, name:'Tylenol tab [500mg]', dose:'1TAB 500mg  3회 ME', state:'출고', t1:'08:00/', t2:'14:00/', note:'※ [급여] 해열·진통·소염제'},
+      {no:5, name:'Nexium cap [40mg]',   dose:'1CAP 40mg   1회 AM', state:'출고', t1:'08:00/', t2:'',       note:'※ [급여] 위산억제제'},
+    ],
+    injection: [],
+    issues: ['낙상위험성'],
+    meals: [{type:'환자식',meal:'조식',name:'일*식',end:''},{type:'환자식',meal:'중식',name:'일*식',end:''},{type:'환자식',meal:'석식',name:'일*식',end:''}],
+  };
+}
+
+const PATIENTS = [
+  { bed:'0801-1', reg:'01833971', name:'김*근', doc:'유용진', nurse:'유용진', dept:'HM',  dx:'Acute myelogenous leuk...' },
+  { bed:'0802-1', reg:'01191442', name:'장*홍', doc:'손수안', nurse:'라준열', dept:'OSC', dx:'Type 2 Diabetes Mellitus' },
+  { bed:'0802-1', reg:'02519221', name:'이*균', doc:'유수정', nurse:'유수정', dept:'PED', dx:'Pneumonia' },
+  { bed:'0808-2', reg:'02521634', name:'안*희', doc:'김형탁', nurse:'전종훈', dept:'OSC', dx:'L-spine HIVD' },
+  { bed:'0808-3', reg:'01159651', name:'김*선', doc:'성열본', nurse:'강기원', dept:'OSC', dx:'Fracture' },
+  { bed:'0809-1', reg:'00442043', name:'이*희', doc:'김태용', nurse:'김민재', dept:'NSC', dx:'Cerebral infarction' },
+  { bed:'0809-2', reg:'02519062', name:'김*은', doc:'권광현', nurse:'홍연재', dept:'ENT', dx:'Chronic Rhinitis' },
+  { bed:'0809-3', reg:'02172665', name:'송*래', doc:'손수안', nurse:'라준열', dept:'OSC', dx:'Osteoarthritis' },
+  { bed:'0810-1', reg:'01129901', name:'김*욥', doc:'김평택', nurse:'전종훈', dept:'OSC', dx:'Lumbar Spinal Stenosis' },
+  { bed:'0810-3', reg:'02520041', name:'원*선', doc:'변명섭', nurse:'서유빈', dept:'CAR', dx:'Heart Failure' },
+  { bed:'0810-4', reg:'00527186', name:'김*연', doc:'최정권', nurse:'홍연재', dept:'ENT', dx:'Tonsillitis' },
+  { bed:'0811-1', reg:'02151071', name:'최*남', doc:'윤삼열', nurse:'윤삼열', dept:'GSR', dx:'Gastric cancer' },
+  { bed:'0811-2', reg:'01210309', name:'박*룡', doc:'장윤을', nurse:'강성룡', dept:'NPC', dx:'Lung cancer' },
+  { bed:'0811-4', reg:'00909106', name:'김*광', doc:'성열본', nurse:'강기원', dept:'OSC', dx:'Hip fracture' },
+  { bed:'0812-1', reg:'01692730', name:'김*일', doc:'손수안', nurse:'라준열', dept:'OSC', dx:'Spinal Stenosis' },
+  { bed:'0812-2', reg:'00244646', name:'송*조', doc:'장동규', nurse:'김시현', dept:'OSC', dx:'Post TKR' },
+  { bed:'0813-1', reg:'02068517', name:'주*순', doc:'손수안', nurse:'손수안', dept:'OSC', dx:'Osteoporosis' },
+];
+
+let selectedPatient = null;
+let loggedInUser = '';
+
+// ─────────────── CIRCUIT ANIMATION ───────────────
+const canvas = document.getElementById('circuitCanvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas() { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const nodes = [], lines = [], travelers = [];
+function initCircuit() {
+  nodes.length = 0; lines.length = 0;
+  for (let i = 0; i < 60; i++) nodes.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*2.5+1, pulse: Math.random()*Math.PI*2, speed: Math.random()*.02+.008 });
+  for (let i = 0; i < nodes.length; i++) for (let j = i+1; j < nodes.length; j++) { const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=Math.sqrt(dx*dx+dy*dy); if(d<130) lines.push({a:i,b:j,dist:d}); }
+  for (let i = 0; i < 18; i++) travelers.push({ line: Math.floor(Math.random()*lines.length), t: Math.random(), speed: (Math.random()*.005+.003)*(Math.random()>.5?1:-1) });
+}
+function drawCircuit() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for (const ln of lines) { const a=nodes[ln.a],b=nodes[ln.b],al=0.12+(1-ln.dist/130)*.15,mx=a.x+(b.x-a.x)*.5; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(mx,a.y); ctx.lineTo(mx,b.y); ctx.lineTo(b.x,b.y); ctx.strokeStyle=`rgba(100,200,255,${al})`; ctx.lineWidth=.8; ctx.stroke(); }
+  for (const n of nodes) { n.pulse+=n.speed; const g=(Math.sin(n.pulse)+1)/2; ctx.beginPath(); ctx.arc(n.x,n.y,n.r+g*1.5,0,Math.PI*2); ctx.fillStyle=`rgba(120,210,255,${.4+g*.5})`; ctx.fill(); }
+  for (const tr of travelers) { if(tr.line>=lines.length) continue; tr.t+=tr.speed; if(tr.t>1){tr.t=0;tr.line=Math.floor(Math.random()*lines.length);} if(tr.t<0){tr.t=1;tr.line=Math.floor(Math.random()*lines.length);} const ln=lines[tr.line],a=nodes[ln.a],b=nodes[ln.b],x=a.x+(b.x-a.x)*tr.t,y=a.y+(b.y-a.y)*tr.t; ctx.beginPath(); ctx.arc(x,y,2.5,0,Math.PI*2); ctx.fillStyle='rgba(0,255,200,0.85)'; ctx.fill(); }
+  requestAnimationFrame(drawCircuit);
+}
+initCircuit(); drawCircuit();
+
+// ─────────────── LOGIN ───────────────
+function togglePw() { const pw=document.getElementById('inputPw'); pw.type=pw.type==='password'?'text':'password'; }
+
+function doLogin() {
+  const id = document.getElementById('inputId').value.trim();
+  const pw = document.getElementById('inputPw').value.trim();
+  const err = document.getElementById('loginError');
+  err.classList.remove('show');
+  if (!id || !pw) { err.textContent='아이디와 비밀번호를 입력해주세요.'; err.classList.add('show'); return; }
+
+  loggedInUser = id;
+  document.getElementById('loadingOverlay').classList.add('show');
+  setTimeout(() => {
+    document.getElementById('loadingOverlay').classList.remove('show');
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('mainScreen').classList.add('show');
+    // Set username in title bar
+    document.getElementById('titleNurse').textContent = id;
+    document.getElementById('titleUser').textContent = id;
+    renderPatientList();
+  }, 1800);
+}
+
+// ─────────────── PATIENT LIST ───────────────
+function renderPatientList(filter) {
+  const list = document.getElementById('ptList');
+  const pts = filter ? PATIENTS.filter(p => p.bed.startsWith(filter)) : PATIENTS;
+  list.innerHTML = pts.map((p,i) => `
+    <div class="pt-list-row ${selectedPatient && selectedPatient.reg===p.reg ? 'selected' : ''}"
+         onclick="singleClickPatient('${p.reg}')"
+         ondblclick="selectPatient('${p.reg}')"
+         oncontextmenu="showCtxMenu(event,'${p.reg}')">
+      <div class="bed-cell">${p.bed}</div>
+      <div class="reg-cell">${p.reg}</div>
+      <div class="name-cell">${maskName(p.name)}</div>
+      <div class="doc-cell">${p.doc.slice(0,3)}</div>
+      <div class="doc-cell">${p.nurse.slice(0,3)}</div>
+      <div class="dept-cell">${p.dept}</div>
+    </div>
+  `).join('');
+  document.getElementById('ptCount').textContent = `▶총환자수: ${pts.length}명`;
+}
+
+function maskName(name) {
+  if (!name) return name;
+  if (name.length === 2) return name[0] + '*';
+  if (name.length === 3) return name[0] + '*' + name[2];
+  return name[0] + '*'.repeat(name.length - 2) + name[name.length - 1];
+}
+
+function singleClickPatient(reg) {
+  selectedPatient = PATIENTS.find(p => p.reg === reg);
+  if (!selectedPatient) return;
+  updatePatientInfoCard(selectedPatient);
+  renderPatientList();
+}
+
+function toggleStar() {
+  const el = document.getElementById('ptStar');
+  if (el) el.textContent = el.textContent === '☆' ? '★' : '☆';
+}
+
+function updatePatientInfoCard(p) {
+  const femaleNames = ['이*희','안*희','김*은','송*래','김*연','최*남','주*순','송*조','김*광','김*일'];
+  const maskedName = maskName(p.name);
+  const isFemale = femaleNames.includes(maskedName);
+  const sex = isFemale ? 'F' : 'M';
+  const gend = isFemale ? '여' : '남';
+
+  // 등록번호 앞 4자리로 나이 추정 (간략히)
+  const birthYear = parseInt(p.reg.substring(0, 2));
+  const currentYear = 26;
+  const age = currentYear - (birthYear > 30 ? birthYear : birthYear + 100) + 1900 > 0
+    ? currentYear - birthYear + (birthYear > 26 ? 1900 : 2000) > 2026
+      ? currentYear + 100 - birthYear
+      : 2026 - (birthYear > 26 ? 1900 + birthYear : 2000 + birthYear)
+    : 68;
+
+  // 병실 파싱: "0801-1" → "08W-0801-1"
+  const parts = p.bed.split('-');
+  const roomNum = parts[0] || '----';
+  const bedNum  = parts[1] || '-';
+  const wardCode = '08W';
+  const bedFull  = wardCode + '-' + roomNum + '-' + bedNum;
+
+  // 진료과 -> 과명
+  const deptMap = {HM:'혈액종양내과',OSC:'정형외과',PED:'소아과',CAR:'심장내과',ENT:'이비인후과',NSC:'신경외과',HMON:'혈액종양내과'};
+
+  // Update all fields
+  const setT = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+  const setH = (id, val) => { const el = document.getElementById(id); if(el) el.innerHTML = val; };
+
+  // 상단 등록번호 입력창도 자동 연동
+  const searchInput = document.getElementById('ptSearchInput');
+  if (searchInput) searchInput.value = p.reg;
+
+  setT('ptRegNo',    p.reg);
+  setT('ptRegFull',  p.reg);
+  setT('ptRegBadge', p.reg);
+  setT('ptName',     maskedName);
+  setT('ptGender',   gend);
+  setT('ptSexAge',   sex + ' / ' + age + '세');
+  setT('ptDeptType', '병동');
+  setT('ptCareType', 'NPD /본원');
+  setT('ptDocs',     (p.doc || '----') + ' / ' + (p.nurse || p.doc || '----'));
+  setT('ptBedFull',  bedFull);
+  setT('ptAdmitDate','2026-02-19');
+  setT('ptHD',       'HD 2');
+  setT('ptOpDate',   '|');
+  setT('ptPOD',      'POD |');
+  setT('ptDx',       p.dx || '----');
+  setT('ptOp',       '----');
+}
+
+function selectPatient(reg) {
+  selectedPatient = PATIENTS.find(p => p.reg === reg);
+  if (!selectedPatient) return;
+  singleClickPatient(reg);
+  renderPrescriptionScreen();
+}
+
+function searchPatient() {
+  const q = document.getElementById('ptSearchInput').value.trim();
+  if (!q) return;
+  const pt = PATIENTS.find(p => p.reg === q || p.name === q);
+  if (pt) selectPatient(pt.reg);
+}
+
+function filterWard() { renderPatientList(); }
+
+// ─────────────── PRESCRIPTION TABLE BUILDER ───────────────
+function buildRxTableBody(rx) {
+  const tdBase = 'padding:3px 6px;border:1px solid #d0e0e0;';
+  let html = '';
+
+  // 기본처방
+  html += `<tr style="background:#c8e6c8;"><td colspan="8" style="${tdBase}font-size:11px;font-weight:700;">▶ 기본처방 ◀</td></tr>`;
+  rx.basic.forEach((r,i) => {
+    const bg = i%2===0?'#fff':'#f5fafa';
+    html += `<tr style="background:${bg};cursor:pointer;" onmouseover="this.style.background='#d8eeee'" onmouseout="this.style.background='${bg}'">
+      <td style="${tdBase}text-align:center;color:#777;">${r.no}</td>
+      <td style="${tdBase}white-space:pre-line;">${r.name}</td>
+      <td style="${tdBase}"></td><td style="${tdBase}"></td>
+      <td style="${tdBase}"></td><td style="${tdBase}"></td>
+      <td style="${tdBase}"></td><td style="${tdBase}"></td>
+    </tr>`;
+  });
+
+  // 투약
+  if (rx.meds && rx.meds.length > 0) {
+    html += `<tr style="background:#c8e6c8;"><td colspan="8" style="${tdBase}font-size:11px;font-weight:700;">▶ 투 약 ◀</td></tr>`;
+    html += `<tr style="background:#e8f5e8;"><td colspan="8" style="${tdBase}font-size:10px;font-weight:600;">[ 먹는약 ]</td></tr>`;
+    rx.meds.forEach((r,i) => {
+      const bg = i%2===0?'#fff':'#f5fafa';
+      html += `<tr style="background:${bg};cursor:pointer;" onmouseover="this.style.background='#d8eeee'" onmouseout="this.style.background='${bg}'">
+        <td style="${tdBase}text-align:center;color:#777;">${r.no}</td>
+        <td style="${tdBase}">
+          <div style="font-weight:600;color:#1a1a1a;">${r.name}</div>
+          <div style="font-size:9px;color:#777;">${r.dose||''}</div>
+          <div style="font-size:9px;color:#c0392b;">${r.note||''}</div>
+        </td>
+        <td style="${tdBase}text-align:center;"></td>
+        <td style="${tdBase}text-align:center;color:#27ae60;font-weight:600;">${r.state||''}</td>
+        <td style="${tdBase}text-align:center;background:${r.t1?'#fffde7':'#fff'};color:#e67e22;font-weight:600;">${r.t1||''}</td>
+        <td style="${tdBase}text-align:center;">${r.t2||''}</td>
+        <td style="${tdBase}text-align:center;"></td>
+        <td style="${tdBase}text-align:center;"></td>
+      </tr>`;
+    });
+  }
+
+  // 주사약
+  if (rx.injection && rx.injection.length > 0) {
+    html += `<tr style="background:#c8e6c8;"><td colspan="8" style="${tdBase}font-size:11px;font-weight:700;">[ 주사약 ]</td></tr>`;
+    rx.injection.forEach((r,i) => {
+      const bg = r.canceled ? '#fff8e1' : (i%2===0?'#fff':'#f5fafa');
+      html += `<tr style="background:${bg};cursor:pointer;" onmouseover="this.style.background='#d8eeee'" onmouseout="this.style.background='${bg}'">
+        <td style="${tdBase}text-align:center;color:#777;">${r.no}</td>
+        <td style="${tdBase}">
+          <div style="font-size:10px;color:${r.canceled?'#e67e22':'#1a1a1a'};font-weight:600;">${r.name}</div>
+          <div style="font-size:9px;color:#555;">${r.dose||''}</div>
+          <div style="font-size:9px;color:#c0392b;">${r.note||''}</div>
+        </td>
+        <td style="${tdBase}text-align:center;"></td>
+        <td style="${tdBase}text-align:center;color:${r.canceled?'#e74c3c':'#27ae60'};font-weight:600;">${r.state||''}</td>
+        <td colspan="4" style="${tdBase}"></td>
+      </tr>`;
+    });
+  }
+
+  return html;
+}
+
+// ─────────────── PRESCRIPTION SCREEN (더블클릭) ───────────────
+function renderPrescriptionScreen() {
+  if (!selectedPatient) return;
+  const p = selectedPatient;
+  const gend = ['이숙희','안경희','김지은','송명래','김장연','최병남','주윤순','송연조','김재광','김영일'].includes(p.name) ? '여' : '남';
+  const age = 68;
+
+  document.getElementById('worklistScreen').style.cssText = 'display:none';
+  document.getElementById('rightContent').style.visibility = 'visible';
+  document.getElementById('rightContent').innerHTML = `
+  <div style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+
+    <!-- 처방일자 필터 바 -->
+    <div style="background:#f0f5f5;border-bottom:1px solid #c5d8d8;padding:3px 8px;display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;">
+      <span style="font-size:11px;font-weight:600;color:#333;">※ 처방일자 &lt;</span>
+      <input type="date" value="2026-02-20" style="height:20px;border:1px solid #aaa;font-size:11px;padding:0 3px;">
+      <span style="font-size:11px;color:#555;">&gt;</span>
+      <span style="font-size:10px;color:#777;">처방코드</span>
+      <label style="font-size:10px;display:flex;align-items:center;gap:2px;"><input type="checkbox" checked> 기본처방</label>
+      <label style="font-size:10px;display:flex;align-items:center;gap:2px;"><input type="checkbox"> 타부서</label>
+      <label style="font-size:10px;display:flex;align-items:center;gap:2px;"><input type="checkbox"> Acting 확장</label>
+      <label style="font-size:10px;display:flex;align-items:center;gap:2px;"><input type="checkbox"> 실시된 검사</label>
+      <label style="font-size:10px;display:flex;align-items:center;gap:2px;"><input type="checkbox"> 처방발행정보</label>
+      <div style="margin-left:auto;display:flex;gap:4px;">
+        <button style="padding:2px 8px;font-size:10px;background:#6a9;color:white;border:none;cursor:pointer;">미실행 ▾</button>
+        <button style="padding:2px 8px;font-size:10px;background:#4a9999;color:white;border:none;cursor:pointer;">전일처방비교 ▾</button>
+        <button style="padding:2px 8px;font-size:10px;background:#4a9999;color:white;border:none;cursor:pointer;">전체처방 ▾</button>
+        <button style="padding:2px 8px;font-size:10px;background:#e07;color:white;border:none;cursor:pointer;">조회</button>
+      </div>
+    </div>
+
+    <!-- 메인 3열 레이아웃 -->
+    <div style="display:flex;flex:1;overflow:hidden;">
+
+      <!-- 중앙: 인체도 + 간호진단 -->
+      <div style="width:220px;flex-shrink:0;border-right:1px solid #c5d8d8;display:flex;flex-direction:column;background:#f8fbfb;">
+
+        <!-- 오버뷰 탭 -->
+        <div style="display:flex;align-items:center;gap:6px;padding:4px 8px;background:#e8f2f2;border-bottom:1px solid #c5d8d8;font-size:11px;">
+          <span style="font-weight:600;">오버뷰</span>
+          <label style="display:flex;align-items:center;gap:2px;"><input type="radio" name="ov" checked> 앞</label>
+          <label style="display:flex;align-items:center;gap:2px;"><input type="radio" name="ov"> 뒤</label>
+          <span style="margin-left:auto;cursor:pointer;color:#4a9999;">?</span>
+        </div>
+
+        <!-- 인체 그림 -->
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:8px;position:relative;">
+          <svg width="100" height="200" viewBox="0 0 100 200" style="opacity:0.35;">
+            <!-- Head -->
+            <ellipse cx="50" cy="20" rx="18" ry="20" fill="#9ac" stroke="#7aa" stroke-width="1.5"/>
+            <!-- Neck -->
+            <rect x="43" y="38" width="14" height="12" fill="#9ac" stroke="#7aa" stroke-width="1"/>
+            <!-- Body -->
+            <path d="M25,50 Q20,52 18,80 L15,130 Q15,135 20,135 L80,135 Q85,135 85,130 L82,80 Q80,52 75,50 Z" fill="#9ac" stroke="#7aa" stroke-width="1.5"/>
+            <!-- Left arm -->
+            <path d="M25,55 Q10,70 8,110 Q8,118 14,118 Q18,118 20,110 L25,75 Z" fill="#9ac" stroke="#7aa" stroke-width="1"/>
+            <!-- Right arm -->
+            <path d="M75,55 Q90,70 92,110 Q92,118 86,118 Q82,118 80,110 L75,75 Z" fill="#9ac" stroke="#7aa" stroke-width="1"/>
+            <!-- Left leg -->
+            <path d="M35,135 L30,190 Q30,196 37,196 Q42,196 43,190 L45,135 Z" fill="#9ac" stroke="#7aa" stroke-width="1"/>
+            <!-- Right leg -->
+            <path d="M65,135 L70,190 Q70,196 63,196 Q58,196 57,190 L55,135 Z" fill="#9ac" stroke="#7aa" stroke-width="1"/>
+            <!-- Chest lines -->
+            <line x1="50" y1="52" x2="50" y2="130" stroke="#7aa" stroke-width="0.8" stroke-dasharray="3,2"/>
+            <line x1="30" y1="75" x2="70" y2="75" stroke="#7aa" stroke-width="0.8" stroke-dasharray="3,2"/>
+          </svg>
+          <!-- 낙상 마커 표시 -->
+          <div style="position:absolute;bottom:60px;left:50%;transform:translateX(-50%);background:#e74c3c;color:white;font-size:9px;padding:1px 5px;border-radius:2px;white-space:nowrap;">낙상</div>
+        </div>
+
+        <!-- 버튼 3개 -->
+        <div style="display:flex;gap:4px;padding:4px 8px;border-top:1px solid #c5d8d8;border-bottom:1px solid #c5d8d8;">
+          <button style="flex:1;padding:3px 0;font-size:10px;background:#e74c3c;color:white;border:none;cursor:pointer;border-radius:2px;">낙상</button>
+          <button style="flex:1;padding:3px 0;font-size:10px;background:#bbb;color:white;border:none;cursor:pointer;border-radius:2px;">욕창</button>
+          <button style="flex:1;padding:3px 0;font-size:10px;background:#bbb;color:white;border:none;cursor:pointer;border-radius:2px;">통증</button>
+        </div>
+
+        <!-- 간호진단/문제 탭 -->
+        <div style="display:flex;border-bottom:1px solid #c5d8d8;">
+          <div style="flex:1;padding:4px;text-align:center;font-size:10px;font-weight:700;background:#4a9999;color:white;cursor:pointer;">간호진단/문제</div>
+          <div style="flex:1;padding:4px;text-align:center;font-size:10px;cursor:pointer;background:#e8f2f2;color:#555;">제증명</div>
+        </div>
+
+        <!-- 간호 이슈 목록 -->
+        <div style="flex:1;overflow-y:auto;font-size:10px;padding:4px;">
+          ${getPatientPrescription(p.reg).issues.map((issue,i)=>`
+            <div style="padding:3px 5px;border-bottom:1px solid #dde;cursor:pointer;color:${i===0?'#c0392b':'#1a6fa8'};">
+              ${issue}
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- 처방메모 / 3일내 미실시 검사 탭 -->
+        <div style="display:flex;border-top:1px solid #c5d8d8;border-bottom:1px solid #c5d8d8;">
+          <div style="flex:1;padding:4px;text-align:center;font-size:10px;font-weight:700;background:#4a9999;color:white;cursor:pointer;">처방메모</div>
+          <div style="flex:1;padding:4px;text-align:center;font-size:10px;cursor:pointer;background:#e8f2f2;color:#555;">3일내 미실시 검사</div>
+        </div>
+        <div style="padding:6px 8px;font-size:10px;color:#555;min-height:40px;">처방메모</div>
+      </div>
+
+      <!-- 처방 테이블 메인 -->
+      <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+
+        <!-- 환자 이름 헤더 -->
+        <div style="background:#e8f2f2;border-bottom:1px solid #c5d8d8;padding:4px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+          <span style="font-size:12px;font-weight:700;color:#1a1a1a;">${maskName(p.name)}(${p.reg}) 처 방 내 역</span>
+          <div style="display:flex;gap:4px;align-items:center;">
+            <span style="cursor:pointer;font-size:12px;color:#4a9999;">?</span>
+            <span style="cursor:pointer;font-size:12px;color:#4a9999;">⚙</span>
+            <span style="cursor:pointer;font-size:12px;color:#555;">⊟</span>
+          </div>
+        </div>
+
+        <!-- 처방 테이블 -->
+        <div style="flex:1;overflow-y:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <thead style="position:sticky;top:0;z-index:1;">
+              <tr style="background:#d0e8e8;">
+                <th style="padding:4px 6px;border:1px solid #b0d0d0;width:28px;text-align:center;">No</th>
+                <th style="padding:4px 6px;border:1px solid #b0d0d0;text-align:left;">처방명</th>
+                <th style="padding:4px 6px;border:1px solid #b0d0d0;width:50px;text-align:center;">구분</th>
+                <th style="padding:4px 6px;border:1px solid #b0d0d0;width:55px;text-align:center;">진행상태</th>
+                <th style="padding:4px 6px;border:1px solid #b0d0d0;width:50px;text-align:center;">1회</th>
+                <th style="padding:4px 6px;border:1px solid #b0d0d0;width:50px;text-align:center;">2회</th>
+                <th style="padding:4px 6px;border:1px solid #b0d0d0;width:50px;text-align:center;">3회</th>
+                <th style="padding:4px 6px;border:1px solid #b0d0d0;width:50px;text-align:center;">4회</th>
+              </tr>
+            </thead>
+            <tbody id="rxTableBody">
+              ${buildRxTableBody(getPatientPrescription(p.reg))}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 하단 버튼 바 -->
+        <div style="padding:4px 6px;background:#e8f2f2;border-top:1px solid #c5d8d8;display:flex;gap:3px;flex-wrap:wrap;flex-shrink:0;">
+          ${['추가 [0812] 김영일 01692730','추가 [0811] 최병남 02151071'].map(b=>`
+            <button style="padding:2px 8px;font-size:10px;background:#4a9999;color:white;border:none;cursor:pointer;border-radius:2px;">${b}</button>
+          `).join('')}
+        </div>
+        <div style="padding:3px 6px;background:#e8f2f2;border-top:1px solid #c5d8d8;display:flex;gap:3px;flex-wrap:wrap;flex-shrink:0;overflow-x:auto;">
+          ${['일정관리 ▶','마약처방 ▶','마약/항정대장 ▶','처치입력 ▶','퇴원계획 ▶','환자분류 ▶','반납약품 ▶','IV의뢰 ▶','상처전담의뢰 ▶','진정예약 ▶','화재평가 ▶','미확인목록 ▶','제증명발급 ▶','D.Cars취소 ▶'].map(b=>`
+            <button onclick="openNurseModule('${b.replace(' ▶','')}')" style="padding:2px 8px;font-size:10px;background:#5a8a8a;color:white;border:none;cursor:pointer;white-space:nowrap;border-radius:2px;">${b}</button>
+          `).join('')}
+          <span style="margin-left:auto;"></span>
+          
+        </div>
+        <div style="padding:2px 8px;background:#f0f5f5;border-top:1px solid #c5d8d8;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+          <span style="font-size:10px;color:#555;">MNW010F1 &nbsp;● &nbsp;정상적으로 실행되었습니다.</span>
+          <span style="font-size:10px;color:#888;">2026-02-20 &nbsp; 12:29:00:352</span>
+        </div>
+      </div>
+
+      <!-- 우측 패널: 식사/치료일정/협진/외래예약 + CheckList -->
+      <div style="width:210px;flex-shrink:0;border-left:1px solid #c5d8d8;display:flex;flex-direction:column;background:#f8fbfb;overflow:hidden;">
+
+        <!-- CheckList 헤더 -->
+        <div style="background:#e8f2f2;border-bottom:1px solid #c5d8d8;padding:4px 6px;display:flex;align-items:center;justify-content:space-between;">
+          <label style="font-size:11px;font-weight:700;display:flex;align-items:center;gap:3px;"><input type="checkbox" checked> CheckList</label>
+          <div style="display:flex;gap:3px;">
+            <button style="padding:1px 7px;font-size:10px;background:#4a9999;color:white;border:none;cursor:pointer;border-radius:2px;">추가</button>
+            <button style="padding:1px 7px;font-size:10px;background:#4a9999;color:white;border:none;cursor:pointer;border-radius:2px;">이력</button>
+          </div>
+        </div>
+
+        <!-- No data -->
+        <div style="padding:30px 20px 40px;text-align:center;font-size:10px;color:#aaa;border-bottom:1px solid #c5d8d8;flex:1;display:flex;align-items:center;justify-content:center;">&lt;No data to display&gt;</div>
+
+        <!-- 식사/치료일정/협진/외래예약 탭 -->
+        <div style="display:flex;border-bottom:1px solid #c5d8d8;flex-shrink:0;">
+          ${['식사','치료일정','협진','외래예약'].map((t,i)=>`
+            <div onclick="switchSideTab(${i})" id="sideTab_${i}" style="flex:1;padding:3px 1px;text-align:center;font-size:9px;cursor:pointer;font-weight:${i===0?'700':'400'};background:${i===0?'#4a9999':'#e8f2f2'};color:${i===0?'white':'#555'};border-right:${i<3?'1px solid #c5d8d8':'none'};">${t}</div>
+          `).join('')}
+        </div>
+
+        <!-- 식사 내용 -->
+        <div id="sideTabContent" style="flex:1;overflow-y:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:10px;">
+            <tr style="background:#d0e8e8;">
+              <th style="padding:3px 4px;border:1px solid #c0d8d8;text-align:left;">구분</th>
+              <th style="padding:3px 4px;border:1px solid #c0d8d8;">기니</th>
+              <th style="padding:3px 4px;border:1px solid #c0d8d8;text-align:left;">식사명</th>
+              <th style="padding:3px 4px;border:1px solid #c0d8d8;text-align:left;">종료일</th>
+            </tr>
+            ${getPatientPrescription(p.reg).meals.map((m,i)=>`
+              <tr style="background:${i%2===0?'#fff':'#f5fafa'};">
+                <td style="padding:3px 4px;border:1px solid #e0eaea;font-size:9px;">${m.type}</td>
+                <td style="padding:3px 4px;border:1px solid #e0eaea;text-align:center;font-size:9px;">${m.meal}</td>
+                <td style="padding:3px 4px;border:1px solid #e0eaea;font-size:9px;">${m.name}</td>
+                <td style="padding:3px 4px;border:1px solid #e0eaea;font-size:9px;">${m.end}</td>
+              </tr>
+            `).join('')}
+          </table>
+        </div>
+
+        <!-- 메모 영역 -->
+        <div style="border-top:1px solid #c5d8d8;padding:3px 6px;flex-shrink:0;">
+          <div style="font-size:10px;color:#555;font-weight:600;margin-bottom:3px;">메모</div>
+          <div style="display:flex;gap:3px;justify-content:flex-end;">
+            <span style="font-size:14px;cursor:pointer;color:#4a9999;">▲</span>
+            <span style="font-size:14px;cursor:pointer;color:#4a9999;">▼</span>
+          </div>
+        </div>
+
+        <!-- 간호활동/업무일지/침상카드/투약라벨 버튼 -->
+        <div style="border-top:1px solid #c5d8d8;padding:4px 4px;display:flex;flex-wrap:wrap;gap:3px;flex-shrink:0;background:#f0f5f5;">
+          <button onclick="openNurseModule('간호활동')" style="flex:1;padding:3px 2px;font-size:10px;background:#3a8a8a;color:white;border:none;cursor:pointer;border-radius:2px;white-space:nowrap;">간호활동</button>
+          <button onclick="openNurseModule('업무일지')" style="flex:1;padding:3px 2px;font-size:10px;background:#3a8a8a;color:white;border:none;cursor:pointer;border-radius:2px;white-space:nowrap;">업무일지</button>
+          <button onclick="openNurseModule('침상카드')" style="flex:1;padding:3px 2px;font-size:10px;background:#3a8a8a;color:white;border:none;cursor:pointer;border-radius:2px;white-space:nowrap;">침상카드</button>
+          <button onclick="openNurseModule('투약라벨')" style="flex:1;padding:3px 2px;font-size:10px;background:#3a8a8a;color:white;border:none;cursor:pointer;border-radius:2px;white-space:nowrap;">투약라벨</button>
+        </div>
+      </div>
+
+    </div><!-- end main 3열 -->
+  </div>
+  `;
+}
+
+function switchSideTab(idx) {
+  for(let i=0;i<4;i++){
+    const t=document.getElementById('sideTab_'+i);
+    if(!t)continue;
+    t.style.background=i===idx?'#4a9999':'#e8f2f2';
+    t.style.color=i===idx?'white':'#555';
+    t.style.fontWeight=i===idx?'700':'400';
+  }
+  const content=document.getElementById('sideTabContent');
+  if(!content)return;
+  const labels=['식사','치료일정','협진','외래예약'];
+  if(idx!==0) content.innerHTML=`<div style="padding:20px;text-align:center;font-size:10px;color:#aaa;">[${labels[idx]}] 캡처를 보내주시면 구현해드릴게요!</div>`;
+}
+
+function openNurseModule(name) {
+  alert(`[${name}] 화면\n\n해당 화면 캡처를 보내주시면 동일하게 구현해드릴게요! 📸`);
+}
+
+// ─────────────── RIGHT CONTENT (구 버전, 단일클릭용 placeholder) ───────────────
+function renderRightContent() {
+  document.getElementById('worklistScreen').style.cssText = 'display:none';
+  document.getElementById('rightContent').style.visibility = 'visible';
+  document.getElementById('rightContent').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;font-size:13px;">
+      환자를 <strong style="color:#4a9999;margin:0 4px;">더블클릭</strong>하면 처방 내역이 표시됩니다.
+    </div>
+  `;
+}
+
+function openModule(name) {
+  const area = document.getElementById('moduleArea');
+  if (!area) return;
+  const p = selectedPatient;
+  if (name === '활력징후') {
+    area.innerHTML = `
+      <div style="font-size:13px;font-weight:700;color:#1a6fa8;margin-bottom:10px;">❤️ 활력징후 입력 — ${p.name} (${p.bed})</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+        ${[
+          {label:'수축기 혈압 (SBP)',id:'v_sbp',unit:'mmHg',ref:'90-140'},
+          {label:'이완기 혈압 (DBP)',id:'v_dbp',unit:'mmHg',ref:'60-90'},
+          {label:'맥박 (HR)',id:'v_hr',unit:'bpm',ref:'60-100'},
+          {label:'호흡수 (RR)',id:'v_rr',unit:'/min',ref:'12-20'},
+          {label:'체온 (BT)',id:'v_bt',unit:'℃',ref:'36.1-37.2'},
+          {label:'산소포화도 (SpO₂)',id:'v_spo2',unit:'%',ref:'≥95'},
+        ].map(v=>`
+          <div style="background:#f8fbfb;border:1px solid #c5d8d8;border-radius:4px;padding:8px;">
+            <div style="font-size:10px;color:#555;margin-bottom:5px;font-weight:600;">${v.label}</div>
+            <input id="${v.id}" type="number" step="0.1"
+              style="width:100%;border:1px solid #aac;padding:4px 6px;font-size:14px;font-weight:700;text-align:center;font-family:'Noto Sans KR',sans-serif;"
+              placeholder="--">
+            <div style="font-size:10px;color:#888;margin-top:4px;text-align:center;">${v.unit} &nbsp;|&nbsp; 정상: ${v.ref}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button onclick="saveVitals()" style="padding:6px 18px;background:#4a9999;color:white;border:none;font-size:12px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;border-radius:2px;font-weight:600;">💾 저장</button>
+        <button onclick="document.getElementById('moduleArea').innerHTML='<div style=color:#aaa;text-align:center;padding:40px;font-size:13px;>위 메뉴에서 업무를 선택하세요.</div>'"
+          style="padding:6px 18px;background:#aaa;color:white;border:none;font-size:12px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;border-radius:2px;">취소</button>
+      </div>
+    `;
+  } else if (name === '간호기록') {
+    area.innerHTML = `
+      <div style="font-size:13px;font-weight:700;color:#1a6fa8;margin-bottom:10px;">📝 간호기록 — FOCUS-DAR — ${p.name} (${p.bed})</div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <div style="flex:0 0 120px;">
+          <div style="font-size:10px;color:#555;font-weight:600;margin-bottom:4px;">FOCUS</div>
+          <select style="width:100%;border:1px solid #aac;padding:4px;font-size:12px;font-family:'Noto Sans KR',sans-serif;" id="nr_focus">
+            <option value="">-- 선택 --</option>
+            <option>혈압 상승</option><option>혈당 조절 불량</option>
+            <option>통증</option><option>낙상 위험</option><option>수분 불균형</option>
+          </select>
+        </div>
+        <div style="flex:0 0 100px;">
+          <div style="font-size:10px;color:#555;font-weight:600;margin-bottom:4px;">기록 시간</div>
+          <input type="time" value="${new Date().getHours().toString().padStart(2,'0')}:${new Date().getMinutes().toString().padStart(2,'0')}" style="width:100%;border:1px solid #aac;padding:4px;font-size:12px;">
+        </div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;">
+        ${[{key:'D',label:'Data'},   {key:'A',label:'Action'},{key:'R',label:'Response'}].map(row=>`
+          <tr>
+            <td style="background:#e8f2f2;border:1px solid #c5d8d8;padding:6px 8px;font-weight:700;color:#4a9999;width:70px;vertical-align:top;">${row.key}<br><span style="font-size:9px;font-weight:400;color:#777;">${row.label}</span></td>
+            <td style="border:1px solid #c5d8d8;"><textarea id="nr_${row.key.toLowerCase()}" style="width:100%;border:none;padding:6px;font-size:12px;font-family:'Noto Sans KR',sans-serif;resize:none;height:56px;outline:none;" placeholder="${row.key==='D'?'객관적/주관적 자료 (측정값, 환자 호소)':row.key==='A'?'수행한 간호중재 (보고, 투약, 체위변경 등)':'중재 후 환자 반응 및 결과'}"></textarea></td>
+          </tr>
+        `).join('')}
+      </table>
+      <div style="margin-top:8px;display:flex;gap:6px;">
+        <button onclick="saveNursingRecord()" style="padding:6px 18px;background:#4a9999;color:white;border:none;font-size:12px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;border-radius:2px;font-weight:600;">💾 저장</button>
+        <button style="padding:6px 18px;background:#aaa;color:white;border:none;font-size:12px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;border-radius:2px;">취소</button>
+      </div>
+    `;
+  } else if (name === '투약관리') {
+    area.innerHTML = `
+      <div style="font-size:13px;font-weight:700;color:#1a6fa8;margin-bottom:10px;">💊 투약관리 — ${p.name} (${p.bed})</div>
+      <div style="margin-bottom:8px;padding:6px 10px;background:#fff3cd;border:1px solid #ffc107;border-radius:3px;font-size:11px;color:#856404;">
+        ⚠️ 알레르기 정보: <strong>미등록</strong> &nbsp;|&nbsp; 5 Right 확인 후 수행하세요.
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:11px;">
+        <thead><tr style="background:#e8f2f2;">
+          <th style="padding:5px 6px;border:1px solid #c5d8d8;text-align:left;">약물명</th>
+          <th style="padding:5px 6px;border:1px solid #c5d8d8;">용량</th>
+          <th style="padding:5px 6px;border:1px solid #c5d8d8;">경로</th>
+          <th style="padding:5px 6px;border:1px solid #c5d8d8;">시간</th>
+          <th style="padding:5px 6px;border:1px solid #c5d8d8;">수행</th>
+        </tr></thead>
+        <tbody>
+          ${[
+            {name:'Amlodipine 5mg',dose:'1T',route:'PO',time:'08:00'},
+            {name:'Metformin 500mg',dose:'1T',route:'PO',time:'08:00/13:00'},
+            {name:'NS 100ml',dose:'100mL',route:'IV',time:'PRN'},
+          ].map((m,i)=>`
+            <tr>
+              <td style="padding:5px 6px;border:1px solid #c5d8d8;font-weight:600;">${m.name}</td>
+              <td style="padding:5px 6px;border:1px solid #c5d8d8;text-align:center;">${m.dose}</td>
+              <td style="padding:5px 6px;border:1px solid #c5d8d8;text-align:center;">
+                <span style="padding:1px 6px;border-radius:2px;font-size:10px;font-weight:600;background:${m.route==='IV'?'#dbeafe':'#d1fae5'};color:${m.route==='IV'?'#1e40af':'#065f46'};">${m.route}</span>
+              </td>
+              <td style="padding:5px 6px;border:1px solid #c5d8d8;text-align:center;font-family:'DM Mono',monospace;">${m.time}</td>
+              <td style="padding:5px 6px;border:1px solid #c5d8d8;text-align:center;">
+                <input type="checkbox" id="med_${i}" style="width:14px;height:14px;accent-color:#4a9999;">
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+      <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <div style="font-size:10px;color:#555;font-weight:600;margin-bottom:3px;">Right Patient 확인 *</div>
+          <input type="text" placeholder="환자명 또는 등록번호 입력" id="right_pt"
+            style="width:100%;border:1px solid #aac;padding:5px;font-size:12px;font-family:'Noto Sans KR',sans-serif;">
+        </div>
+        <div>
+          <div style="font-size:10px;color:#555;font-weight:600;margin-bottom:3px;">수행 간호사 *</div>
+          <input type="text" placeholder="성명 입력" id="nurse_sign" value="${loggedInUser}"
+            style="width:100%;border:1px solid #aac;padding:5px;font-size:12px;font-family:'Noto Sans KR',sans-serif;">
+        </div>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:6px;">
+        <button onclick="saveMed()" style="padding:6px 18px;background:#4a9999;color:white;border:none;font-size:12px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;border-radius:2px;font-weight:600;">💾 수행 저장</button>
+        <button style="padding:6px 18px;background:#aaa;color:white;border:none;font-size:12px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;border-radius:2px;">취소</button>
+      </div>
+    `;
+  } else if (name === '검사결과') {
+    area.innerHTML = `
+      <div style="font-size:13px;font-weight:700;color:#1a6fa8;margin-bottom:10px;">🔬 검사결과 조회 — ${p.name}</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+        ${[
+          {n:'WBC',v:'8.2',u:'K/μL',ref:'4.0-10.0',flag:''},
+          {n:'HbA1c',v:'9.1',u:'%',ref:'<5.7',flag:'H'},
+          {n:'Glucose',v:'234',u:'mg/dL',ref:'70-100',flag:'H'},
+          {n:'Creatinine',v:'1.0',u:'mg/dL',ref:'0.7-1.2',flag:''},
+          {n:'Hgb',v:'11.8',u:'g/dL',ref:'13.5-17.5',flag:'L'},
+          {n:'K+',v:'4.1',u:'mEq/L',ref:'3.5-5.0',flag:''},
+          {n:'Na+',v:'138',u:'mEq/L',ref:'136-145',flag:''},
+          {n:'BUN',v:'18',u:'mg/dL',ref:'8-20',flag:''},
+          {n:'CRP',v:'2.4',u:'mg/L',ref:'<1.0',flag:'H'},
+        ].map(l=>`
+          <div style="background:#f8fbfb;border:1px solid ${l.flag==='H'?'#fca5a5':l.flag==='L'?'#93c5fd':'#c5d8d8'};border-radius:3px;padding:8px;">
+            <div style="font-size:10px;color:#555;font-weight:600;">${l.n}</div>
+            <div style="font-size:17px;font-weight:700;font-family:monospace;color:${l.flag==='H'?'#dc2626':l.flag==='L'?'#1d4ed8':'#1a1a1a'};">
+              ${l.v} ${l.flag?`<span style="font-size:11px;padding:1px 5px;background:${l.flag==='H'?'#fee2e2':'#dbeafe'};border-radius:2px;">${l.flag}</span>`:''}
+            </div>
+            <div style="font-size:9px;color:#888;margin-top:2px;">${l.u} &nbsp;|&nbsp; 정상: ${l.ref}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else {
+    area.innerHTML = `<div style="color:#aaa;text-align:center;padding:40px;font-size:13px;">[${name}] 화면을 준비 중입니다. 추가 캡처를 보내주시면 구현해드릴게요! 📸</div>`;
+  }
+}
+
+function saveVitals() {
+  const vals = ['v_sbp','v_dbp','v_hr','v_rr','v_bt','v_spo2'].map(id => document.getElementById(id)?.value);
+  if (vals.some(v => !v)) { alert('모든 활력징후 항목을 입력해주세요.'); return; }
+  alert('✅ 활력징후가 저장되었습니다.\n\nBP: '+vals[0]+'/'+vals[1]+' | HR: '+vals[2]+' | RR: '+vals[3]+'\nBT: '+vals[4]+'℃ | SpO₂: '+vals[5]+'%');
+}
+
+function saveNursingRecord() {
+  const focus = document.getElementById('nr_focus')?.value;
+  const d = document.getElementById('nr_d')?.value?.trim();
+  const a = document.getElementById('nr_a')?.value?.trim();
+  const r = document.getElementById('nr_r')?.value?.trim();
+  if (!focus || !d || !a || !r) { alert('모든 항목(FOCUS, D, A, R)을 입력해주세요.'); return; }
+  alert('✅ 간호기록이 저장되었습니다.\n\nFOCUS: ' + focus);
+}
+
+function saveMed() {
+  const pt = document.getElementById('right_pt')?.value?.trim();
+  const nurse = document.getElementById('nurse_sign')?.value?.trim();
+  if (!pt) { alert('Right Patient 확인을 입력해주세요.'); return; }
+  if (!nurse) { alert('수행 간호사를 입력해주세요.'); return; }
+  alert('✅ 투약 수행이 저장되었습니다.\n\n환자: ' + pt + '\n수행: ' + nurse);
+}
+
+
+
+// ─────────────── 탭 관리 ───────────────
+const OPEN_TABS = []; // { id, label }
+let tabCounter = 0;
+
+function addTab(label, onActivate, onClose) {
+  tabCounter++;
+  const id = 'tab_' + tabCounter;
+  OPEN_TABS.push({ id, label, onActivate, onClose });
+  renderTabs();
+  activateTab(id);
+  return id;
+}
+
+function renderTabs() {
+  const bar = document.getElementById('mainTabBar');
+  if (!bar) return;
+  // Keep user icon and + button, re-insert tabs between
+  const addBtn = bar.querySelector('.tab-add');
+  // Remove old tabs
+  bar.querySelectorAll('.tab-item').forEach(t => t.remove());
+  // Insert tabs before the + button
+  OPEN_TABS.forEach(tab => {
+    const el = document.createElement('div');
+    el.className = 'tab-item';
+    el.id = tab.id;
+    el.innerHTML = `<span onclick="activateTab('${tab.id}')">${tab.label}</span>
+      <span class="tab-close" onclick="closeTab('${tab.id}')">✕</span>`;
+    bar.insertBefore(el, addBtn);
+  });
+}
+
+function activateTab(id) {
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  const tab = OPEN_TABS.find(t => t.id === id);
+  if (tab && tab.onActivate) tab.onActivate();
+}
+
+function closeTab(id) {
+  const idx = OPEN_TABS.findIndex(t => t.id === id);
+  if (idx === -1) return;
+  const tab = OPEN_TABS[idx];
+  if (tab.onClose) tab.onClose();
+  OPEN_TABS.splice(idx, 1);
+  renderTabs();
+  // Activate previous tab or show default
+  if (OPEN_TABS.length > 0) {
+    activateTab(OPEN_TABS[Math.max(0, idx-1)].id);
+  }
+}
+
+function addNewTab() { /* placeholder */ }
+
+
+// ─────────────── 우클릭 컨텍스트 메뉴 ───────────────
+function showCtxMenu(e, patientReg) {
+  e.preventDefault();
+  e.stopPropagation();
+  // Store target patient
+  ctxTargetReg = patientReg;
+  const menu = document.getElementById('ctxMenu');
+  menu.style.left = e.clientX + 'px';
+  menu.style.top  = e.clientY + 'px';
+  menu.classList.add('show');
+}
+function closeCxtMenu() {
+  document.getElementById('ctxMenu')?.classList.remove('show');
+}
+document.addEventListener('click', () => closeCxtMenu());
+document.addEventListener('contextmenu', (e) => {
+  // Close if clicking outside a patient row
+  if (!e.target.closest('.pt-list-row') && !e.target.closest('.ctx-menu')) {
+    closeCxtMenu();
+  }
+});
+
+let ctxTargetReg = null;
+
+// ─────────────── 담당의/병상변경 팝업 ───────────────
+function openBedChange() {
+  closeCxtMenu();
+  const p = ctxTargetReg ? PATIENTS.find(pt => pt.reg === ctxTargetReg) : selectedPatient;
+  const name = p ? maskName(p.name) : '';
+  // 전실 신청된 경우 target bed 사용, 없으면 현재 bed
+  const pendingTransfer = TRANSFER_DATA.find(t => t.reg === (p ? p.reg : ''));
+  const rawBed = p ? p.bed : '0813-3';
+  const targetBed = pendingTransfer ? pendingTransfer.target : null;
+  const ward = '08W';
+  const parts = rawBed.split('-');
+  const room = parts[0] || '0813';
+  const bedNo = parts[1] || '3';
+  // Target (우측) 필드: 전실 신청 있으면 그 병실로, 없으면 현재와 동일
+  // targetBed from TRANSFER_DATA is room like "0822"
+  const tRoom = targetBed || room;
+  const tBed  = bedNo; // 병상번호는 사용자가 선택
+
+  document.querySelector('.bed-change-modal')?.remove();
+
+  const modal = document.createElement('div');
+  modal.className = 'bed-change-modal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.3);';
+
+  modal.innerHTML = `
+    <div style="background:#fff;border:2px solid #1a6fa8;box-shadow:4px 4px 20px rgba(0,0,0,0.25);width:500px;font-family:'Noto Sans KR',sans-serif;font-size:12px;border-radius:2px;">
+
+      <!-- 헤더 -->
+      <div style="padding:12px 16px;border-bottom:1px solid #d0e0e0;">
+        <!-- 병상 변경 -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <span style="font-size:13px;font-weight:700;color:#1a1a1a;min-width:70px;">병상 변경</span>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;">
+            <input type="checkbox" id="bc_apply_bed" checked style="accent-color:#1a6fa8;"> 적용
+          </label>
+        </div>
+
+        <!-- 병동-병실-병상 -->
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+          <span style="font-size:12px;font-weight:600;min-width:90px;">병동-병실-병상</span>
+          <!-- 현재 -->
+          <input value="${ward}" readonly style="width:44px;height:24px;border:1px solid #aab;text-align:center;font-size:12px;background:#f0f5f5;color:#555;">
+          <span style="color:#aaa;font-size:11px;">-</span>
+          <input value="${room}" readonly style="width:44px;height:24px;border:1px solid #aab;text-align:center;font-size:12px;background:#f0f5f5;color:#555;">
+          <span style="color:#aaa;font-size:11px;">-</span>
+          <input value="${bedNo}" readonly style="width:30px;height:24px;border:1px solid #aab;text-align:center;font-size:12px;background:#f0f5f5;color:#555;">
+          <!-- 화살표 -->
+          <button style="width:28px;height:24px;background:#4a9999;border:none;color:white;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;">▶</button>
+          <!-- 대상 -->
+          <input id="bc_ward" value="${ward}" style="width:44px;height:24px;border:2px solid #1a6fa8;text-align:center;font-size:12px;font-family:'Noto Sans KR',sans-serif;">
+          <span style="color:#aaa;font-size:11px;">-</span>
+          <input id="bc_room" value="${tRoom}" style="width:44px;height:24px;border:2px solid #1a6fa8;text-align:center;font-size:12px;font-weight:700;font-family:'Noto Sans KR',sans-serif;">
+          <span style="color:#aaa;font-size:11px;">-</span>
+          <select id="bc_bed" style="width:40px;height:24px;border:2px solid #1a6fa8;font-size:12px;font-family:'Noto Sans KR',sans-serif;">
+            ${[1,2,3,4,5,6].map(n=>`<option ${n==tBed?'selected':''}>${n}</option>`).join('')}
+          </select>
+          <span style="font-size:11px;color:#555;">▼</span>
+        </div>
+      </div>
+
+      <!-- 담당의 변경 -->
+      <div style="padding:12px 16px;border-bottom:1px solid #d0e0e0;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+          <span style="font-size:13px;font-weight:700;color:#1a1a1a;min-width:70px;">담당의 변경</span>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;">
+            <input type="checkbox" id="bc_apply_doc" style="accent-color:#1a6fa8;"> 적용
+          </label>
+        </div>
+
+        <!-- 개별/일괄 라디오 + 병동 선택 -->
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #d0e0e0;border-radius:3px;margin-bottom:12px;">
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;">
+            <input type="radio" name="bc_type" value="개별" checked style="accent-color:#e74c3c;"> 개별
+          </label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;">
+            <input type="radio" name="bc_type" value="일괄변경"> 일괄변경
+          </label>
+          <span style="font-size:12px;font-weight:600;margin-left:10px;">병동</span>
+          <select style="height:24px;border:1px solid #aab;font-size:11px;font-family:'Noto Sans KR',sans-serif;width:80px;">
+            <option>선택</option>
+            <option>08W</option><option>09W</option><option>10W</option>
+          </select>
+        </div>
+
+        <!-- 주치의 -->
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <span style="font-size:12px;color:#555;min-width:40px;">주치의</span>
+          <input value="S1806" readonly style="width:54px;height:22px;border:1px solid #aab;text-align:center;font-size:11px;background:#f0f5f5;">
+          <input value="정주영" readonly style="width:70px;height:22px;border:1px solid #aab;font-size:11px;background:#f0f5f5;padding:0 4px;">
+          <span style="flex:1;"></span>
+          <input value="S1806" readonly style="width:54px;height:22px;border:1px solid #aab;text-align:center;font-size:11px;background:#f0f5f5;">
+          <input value="정주영" readonly style="width:70px;height:22px;border:1px solid #aab;font-size:11px;background:#f0f5f5;padding:0 4px;">
+        </div>
+        <!-- 담당의 -->
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:12px;color:#555;min-width:40px;">담당의</span>
+          <input value="S1806" readonly style="width:54px;height:22px;border:1px solid #aab;text-align:center;font-size:11px;background:#f0f5f5;">
+          <input value="정주영" readonly style="width:70px;height:22px;border:1px solid #aab;font-size:11px;background:#f0f5f5;padding:0 4px;">
+          <!-- 화살표 -->
+          <button style="width:28px;height:22px;background:#4a9999;border:none;color:white;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;">▶</button>
+          <input id="bc_doc_code" value="S1806" style="width:54px;height:22px;border:1px solid #aab;text-align:center;font-size:11px;">
+          <input id="bc_doc_name" value="정주영" style="width:70px;height:22px;border:1px solid #aab;font-size:11px;padding:0 4px;">
+          <!-- 체크 아이콘 -->
+          <span style="color:#e74c3c;font-size:20px;font-weight:700;">✓</span>
+        </div>
+      </div>
+
+      <!-- 하단 안내 + 버튼 -->
+      <div style="padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:11px;color:#e74c3c;line-height:1.5;">※ 환자를 전동시키는 경우에는<br>전동버튼을 클릭하십시오.</span>
+        <div style="display:flex;gap:6px;">
+          <button onclick="applyBedChange('${p?.reg||''}','${name}')" style="padding:5px 16px;background:#1a6fa8;color:white;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;border-radius:2px;">담당의/병상이동</button>
+          <button onclick="document.querySelector('.bed-change-modal').remove()" style="padding:5px 16px;background:#777;color:white;border:none;font-size:12px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;border-radius:2px;">종료</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+  // Close on backdrop click
+  modal.addEventListener('click', e => { if(e.target===modal) modal.remove(); });
+}
+
+function applyBedChange(reg, name) {
+  const ward = document.getElementById('bc_ward')?.value?.trim();
+  const room = document.getElementById('bc_room')?.value?.trim();
+  const bed  = document.getElementById('bc_bed')?.value?.trim();
+
+  if (!room || !bed) { alert('병실과 병상을 확인해주세요.'); return; }
+
+  const newBed = room + '-' + bed;
+
+  // Update patient data
+  const pt = PATIENTS.find(p => p.reg === reg);
+  const oldBed = pt ? pt.bed : '';
+  if (pt) {
+    pt.bed = newBed;
+  }
+  // Remove from TRANSFER_DATA (신청 완료)
+  const tidx = TRANSFER_DATA.findIndex(t => t.reg === reg);
+  if (tidx !== -1) TRANSFER_DATA.splice(tidx, 1);
+
+  // Sort PATIENTS by bed number (병실 순 정렬)
+  PATIENTS.sort((a, b) => {
+    const aN = a.bed.replace('-', '').padStart(8, '0');
+    const bN = b.bed.replace('-', '').padStart(8, '0');
+    return aN.localeCompare(bN);
+  });
+
+  // Re-render patient list
+  renderPatientList();
+  // Update transfer table in worklist if visible
+  renderTransferTable();
+
+  document.querySelector('.bed-change-modal')?.remove();
+  alert('✅ 병상 이동 완료!\n\n환자: ' + name + '\n' + oldBed + ' → ' + newBed);
+}
+
+// ─────────────── 병동업무 드롭다운 ───────────────
+function toggleByeongdongMenu(e) {
+  e.stopPropagation();
+  const dd = document.getElementById('bdDropdown');
+  const btn = document.getElementById('menuByeongdong');
+  const rect = btn.getBoundingClientRect();
+  dd.style.left = rect.left + 'px';
+  dd.style.top = rect.bottom + 'px';
+  dd.classList.toggle('open');
+}
+function closeBdMenu() {
+  document.getElementById('bdDropdown').classList.remove('open');
+}
+document.addEventListener('click', function(e) {
+  const dd = document.getElementById('bdDropdown');
+  if (dd && !dd.contains(e.target) && e.target.id !== 'menuByeongdong') {
+    dd.classList.remove('open');
+  }
+});
+
+// ─────────────── 간호단위 WORKLIST ───────────────
+const EXAM_DATA = [
+  {bed:'0807-2', reg:'02517572', name:'김*우', type:'Chest',     exam:'XR Chest AP(P)',             time:'',          place:'포타블',  done:false, cancel:false},
+  {bed:'0807-2', reg:'02517572', name:'김*우', type:'Chest',     exam:'XR Chest AP(P)',             time:'',          place:'포타블',  done:false, cancel:false},
+  {bed:'0809-1', reg:'00442043', name:'이*희', type:'Head_Neck', exam:'XR Skull AP',                time:'',          place:'1 촬영실', done:false, cancel:false},
+  {bed:'0809-3', reg:'02172665', name:'송*래', type:'Extremity', exam:'MR Knee (Lt)(WO+W ...)',      time:'02-20 11:05', place:'MRI',   done:false, cancel:false},
+  {bed:'0809-3', reg:'02172665', name:'송*래', type:'Spine',     exam:'XR Coccyx AP _Lateral',      time:'',          place:'1 촬영실', done:false, cancel:false},
+  {bed:'0809-3', reg:'02172665', name:'송*래', type:'Spine',     exam:'XR LS-Spine AP _Lateral',    time:'',          place:'1 촬영실', done:false, cancel:false},
+  {bed:'0813-1', reg:'02068517', name:'주*순', type:'병동검사',  exam:'[Done] EKG AI (성인)',         time:'',          place:'',        done:true,  cancel:false},
+  {bed:'0815-2', reg:'00585514', name:'조*열', type:'Lower ext...',exam:'XR Foot (Lt) AP _Later...', time:'',          place:'1 촬영실', done:false, cancel:false},
+  {bed:'0816-3', reg:'02130528', name:'황*옥', type:'Chest',     exam:'XR Chest PA _L-lateral',     time:'',          place:'1 촬영실', done:false, cancel:false},
+  {bed:'0816-3', reg:'02130528', name:'황*옥', type:'Spine',     exam:'XR LS-Spine AP _Lateral',    time:'',          place:'1 촬영실', done:false, cancel:false},
+  {bed:'0816-3', reg:'02130528', name:'황*옥', type:'Lower ext...',exam:'XR Foot (Bilateral) AP ...',time:'',          place:'1 촬영실', done:false, cancel:false},
+  {bed:'0816-5', reg:'00046300', name:'안*신', type:'Chest',     exam:'XR Chest AP(P)',             time:'',          place:'포타블',  done:false, cancel:false},
+  {bed:'0821-5', reg:'02521752', name:'김*희', type:'병동검사',  exam:'[Done] EKG AI (성인)',         time:'',          place:'',        done:true,  cancel:false},
+  {bed:'0822-1', reg:'00196306', name:'김*근', type:'병동검사',  exam:'[Done] EKG',                  time:'',          place:'',        done:true,  cancel:false},
+  {bed:'0809-3', reg:'02172665', name:'송*래', type:'Spine',     exam:'XR Coccyx AP _Lateral',      time:'',          place:'',        done:false, cancel:true},
+  {bed:'0809-3', reg:'02172665', name:'송*래', type:'Spine',     exam:'XR LS-Spine AP _Lateral',    time:'',          place:'',        done:false, cancel:true},
+];
+
+const OP_DATA = [
+  {bed:'0808-2', reg:'02521634', name:'안*희', op:'Open reduction with internal fixation (ORIF), dis...', time:'08:30', place:'MOR', room:'D', doc:'김형탁'},
+  {bed:'0809-2', reg:'02519062', name:'김*은', op:'Tonsillectomy with adenoidectomy (TA)',                time:'09:00', place:'MOR', room:'J', doc:'권경원'},
+  {bed:'0811-1', reg:'02151071', name:'최*남', op:'Laparoscopic cholecystectomy',                         time:'11:30', place:'MOR', room:'G', doc:'윤삼열'},
+  {bed:'0812-2', reg:'00244646', name:'주*옥', op:'Total knee replacement arthroplasty (TKRA), left...',  time:'08:30', place:'MOR', room:'H', doc:'손수안'},
+  {bed:'0815-2', reg:'00585514', name:'조*열', op:'Local debridement',                                    time:'10:00', place:'MOR', room:'F', doc:'정형진'},
+  {bed:'0823-1', reg:'02232697', name:'이*진', op:'Removal of ankle, right (Rt)',                         time:'08:30', place:'MOR', room:'E', doc:'정형진'},
+];
+
+const NOTICE_DATA = [
+  {no:1,  type:'병동', star:true,  title:'-퇴원- ENT(TM op)',               author:'박세빈'},
+  {no:2,  type:'병동', star:true,  title:'환자 외출 시',                      author:'박에빈'},
+  {no:3,  type:'병동', star:true,  title:'성part D/O 시',                    author:'박지연'},
+  {no:4,  type:'병동', star:true,  title:'-퇴원- lab+x-ray',                 author:'박서린'},
+  {no:5,  type:'병동', star:true,  title:'-퇴원- ENT 코일이, 팬도',            author:'박에빈'},
+  {no:6,  type:'병동', star:true,  title:'-퇴원- ENT(토)',                    author:'박에빈'},
+  {no:7,  type:'병동', star:true,  title:'-퇴원- "테로사(끌다공증)" 자가주사 방법설명', author:'육지원'},
+  {no:8,  type:'병동', star:true,  title:'-퇴원-돌발성난청 퇴원약정리',          author:'최아름'},
+  {no:9,  type:'병동', star:true,  title:'-퇴원- 서 내과장',                   author:'박에빈'},
+  {no:10, type:'병동', star:true,  title:'-퇴원- NP',                        author:'박에빈'},
+  {no:11, type:'병동', star:true,  title:'-퇴원- 서류 설명',                   author:'육지원'},
+  {no:12, type:'병동', star:false, title:'-cast 주의사항',                    author:'박세빈'},
+];
+
+const TRANSFER_DATA = []; // 전실 신청 데이터 (동적)
+
+let worklistTabId = null;
+
+function openWorklist() {
+  closeBdMenu();
+
+  // If tab already open, just activate it
+  if (worklistTabId && OPEN_TABS.find(t => t.id === worklistTabId)) {
+    activateTab(worklistTabId);
+    showWorklistScreen();
+    return;
+  }
+
+  // Create new tab
+  worklistTabId = addTab('간호단위 WORKLIST',
+    () => showWorklistScreen(),   // onActivate
+    () => hideWorklistScreen()    // onClose
+  );
+
+  showWorklistScreen();
+  renderExamTable();
+  renderOpTable();
+  renderNoticeTable();
+  renderTransferTable();
+}
+
+function showWorklistScreen() {
+  const rc = document.getElementById('rightContent');
+  const wl = document.getElementById('worklistScreen');
+  rc.style.visibility = 'hidden';
+  const rect = rc.getBoundingClientRect();
+  wl.style.cssText = [
+    'display:flex',
+    'flex-direction:column',
+    'overflow:hidden',
+    'position:fixed',
+    'left:' + rect.left + 'px',
+    'top:' + rect.top + 'px',
+    'width:' + rect.width + 'px',
+    'height:' + rect.height + 'px',
+    'background:#f5f8f8',
+    'z-index:50'
+  ].join(';');
+}
+
+function hideWorklistScreen() {
+  const wl = document.getElementById('worklistScreen');
+  wl.style.cssText = 'display:none';
+  const rc = document.getElementById('rightContent');
+  rc.style.visibility = 'visible';
+  worklistTabId = null;
+}
+
+function wlSearch() { renderExamTable(); renderOpTable(); }
+
+function renderExamTable() {
+  const tbody = document.getElementById('examTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = EXAM_DATA.map((r,i) => `
+    <tr class="${r.cancel?'strikethrough':''} ${r.done?'':''}">
+      <td>${r.bed}</td>
+      <td style="color:#1a6fa8;cursor:pointer;">${r.reg}</td>
+      <td>${r.name}</td>
+      <td>${r.type}</td>
+      <td style="color:${r.cancel?'#999':'#1a1a1a'};max-width:160px;overflow:hidden;text-overflow:ellipsis;">${r.exam}</td>
+      <td style="color:#e67e22;">${r.time||''}</td>
+      <td>${r.place}</td>
+      <td><span style="font-size:11px;cursor:pointer;">📋</span></td>
+      <td style="text-align:center;"><span style="font-size:11px;cursor:pointer;">📋</span></td>
+      <td style="text-align:center;"><input type="checkbox" style="accent-color:#4a9999;"></td>
+      <td style="text-align:center;"><input type="checkbox" style="accent-color:#4a9999;"></td>
+      <td style="text-align:center;"><input type="checkbox" ${r.done?'checked':''} style="accent-color:#4a9999;"></td>
+      <td style="text-align:center;font-size:10px;color:${r.done?'#27ae60':'#555'};">${r.done?'확인/최종':r.cancel?'':'검사실시'}</td>
+      <td style="font-size:10px;color:#555;">${r.done?'':'검사실시'}</td>
+    </tr>
+  `).join('');
+}
+
+function renderOpTable() {
+  const tbody = document.getElementById('opTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = OP_DATA.map((r,i) => `
+    <tr>
+      <td>${r.bed}</td>
+      <td style="color:#1a6fa8;cursor:pointer;">${r.reg}</td>
+      <td>${r.name}</td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;">${r.op}</td>
+      <td style="text-align:center;color:#e67e22;font-weight:600;">${r.time}</td>
+      <td style="text-align:center;">${r.place}</td>
+      <td style="text-align:center;">${r.room}</td>
+      <td>${r.doc}</td>
+      <td><span style="font-size:11px;cursor:pointer;">📋</span></td>
+      <td style="text-align:center;"><input type="checkbox" style="accent-color:#4a9999;"></td>
+      <td style="text-align:center;"><input type="checkbox" style="accent-color:#4a9999;"></td>
+    </tr>
+  `).join('');
+}
+
+function renderNoticeTable() {
+  const tbody = document.getElementById('noticeTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = NOTICE_DATA.map(n => `
+    <tr>
+      <td style="text-align:center;color:#777;">${n.no}</td>
+      <td style="text-align:center;">${n.type}</td>
+      <td style="text-align:center;">${n.star?'<span class="star">★</span>':''}</td>
+      <td style="color:#1a1a1a;cursor:pointer;" onclick="alert('공지사항: ${n.title}')">${n.title}</td>
+      <td style="text-align:center;color:#555;">${n.author}</td>
+    </tr>
+  `).join('');
+}
+
+function renderTransferTable() {
+  const tbody = document.getElementById('transferTableBody');
+  if (!tbody) return;
+  if (TRANSFER_DATA.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#aaa;padding:20px;">&lt;No data to display&gt;</td></tr>';
+    return;
+  }
+  tbody.innerHTML = TRANSFER_DATA.map((t,i) => {
+    const bg = i%2===0 ? '#fff' : '#f0f8f8';
+    return `<tr style="background:${bg};cursor:pointer;" onmouseover="this.style.background='#d8eeee'" onmouseout="this.style.background='${bg}'">
+      <td style="padding:3px 6px;border:1px solid #dde;color:#1a6fa8;font-size:11px;">${t.reg}</td>
+      <td style="padding:3px 6px;border:1px solid #dde;font-weight:600;font-size:11px;">${t.name}</td>
+      <td style="padding:3px 6px;border:1px solid #dde;text-align:center;font-size:11px;">${t.current}</td>
+      <td style="padding:3px 6px;border:1px solid #dde;text-align:center;color:#e67e22;font-weight:700;font-size:11px;">${t.target}</td>
+      <td style="padding:3px 6px;border:1px solid #dde;text-align:center;font-size:11px;">${t.date}</td>
+      <td style="padding:3px 6px;border:1px solid #dde;text-align:center;font-size:11px;">${t.end||''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function switchWlTab(tab, el) {
+  document.querySelectorAll('.wl-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function switchRightTab(tab, el) {
+  document.querySelectorAll('.wl-right-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function openNewTransfer() {
+  const p = selectedPatient;
+  const name = p ? maskName(p.name) : '';
+  const reg  = p ? p.reg : '';
+  // Parse bed: "0801-1" -> ward=08W, room=0801, bed=1
+  const rawBed = p ? p.bed : '';
+  const ward = rawBed ? '0' + rawBed.substring(0,2).replace(/^0/,'') + 'W' : '08W';
+  const roomNum = rawBed ? rawBed.split('-')[0] : '';
+  const bedNum  = rawBed ? rawBed.split('-')[1] : '';
+
+  // Patient data
+  const sex = p ? (['이*희','안*희','김*은','송*래','김*연','최*남','주*순','송*조','김*광','김*일'].includes(name) ? 'F' : 'M') : 'M';
+  const age = 68;
+  const dept = p ? p.dept : 'HMON';
+  const deptFull = p ? (p.dept==='HM'||p.dept==='HMON' ? '혈액종양내과' : p.dept==='OSC' ? '정형외과' : p.dept==='PED' ? '소아과' : p.dept==='CAR' ? '심장내과' : p.dept==='ENT' ? '이비인후과' : p.dept) : '';
+  const doc = p ? p.doc : '';
+
+  // Remove any existing modal
+  document.querySelector('.transfer-modal-wrap')?.remove();
+
+  const modal = document.createElement('div');
+  modal.className = 'transfer-modal-wrap';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);';
+  modal.innerHTML = `
+    <div style="background:#e8f2f2;border:2px solid #7aabab;box-shadow:4px 4px 16px rgba(0,0,0,0.25);width:980px;min-height:520px;display:flex;flex-direction:column;font-family:'Noto Sans KR',sans-serif;font-size:12px;">
+
+      <!-- 타이틀바 -->
+      <div style="background:#5a9999;color:white;padding:5px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+        <span style="font-size:13px;font-weight:700;">전과전실</span>
+        <div style="display:flex;gap:4px;">
+          <span style="cursor:pointer;background:rgba(255,255,255,0.2);padding:1px 6px;font-size:11px;">🖨</span>
+          <span style="cursor:pointer;background:rgba(255,255,255,0.2);padding:1px 6px;font-size:11px;">⚡</span>
+          <span style="cursor:pointer;background:rgba(255,255,255,0.2);padding:1px 6px;font-size:11px;">🏠</span>
+          <span style="cursor:pointer;background:rgba(255,255,255,0.2);padding:1px 6px;font-size:11px;">↔</span>
+          <span style="cursor:pointer;background:rgba(255,255,255,0.2);padding:1px 6px;font-size:11px;">—</span>
+          <span style="cursor:pointer;background:rgba(255,255,255,0.2);padding:1px 6px;font-size:11px;">□</span>
+          <span onclick="document.querySelector('.transfer-modal-wrap').remove()" style="cursor:pointer;background:#c0392b;padding:1px 7px;font-size:11px;">✕</span>
+        </div>
+      </div>
+
+      <!-- 등록번호 검색바 -->
+      <div style="background:#e8f2f2;padding:6px 12px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #b0c8c8;flex-shrink:0;">
+        <span style="color:#c0392b;font-weight:700;font-size:11px;">*</span>
+        <span style="font-size:11px;font-weight:600;">등록번호</span>
+        <input id="tf_reg" value="${reg}" style="width:90px;height:22px;border:2px solid #e74c3c;padding:0 5px;font-size:12px;font-family:'Noto Sans KR',sans-serif;">
+        <button onclick="tfSearch()" style="height:22px;width:22px;background:#4a9999;border:none;color:white;cursor:pointer;font-size:11px;">🔍</button>
+        <input id="tf_name_display" value="${name}" readonly style="width:80px;height:22px;border:1px solid #aac;padding:0 5px;font-size:12px;background:#f0f5f5;">
+        <input style="width:160px;height:22px;border:1px solid #aac;padding:0 5px;font-size:12px;background:#f0f5f5;">
+        <div style="margin-left:auto;">
+          <button onclick="tfF2Search()" style="padding:3px 14px;background:#27ae60;color:white;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">조회(F2)</button>
+        </div>
+      </div>
+
+      <!-- 탭 -->
+      <div style="display:flex;background:#d0e4e4;border-bottom:1px solid #b0c8c8;flex-shrink:0;">
+        <div style="padding:5px 16px;font-size:12px;font-weight:700;color:#1a6fa8;background:#fff;border-right:1px solid #b0c8c8;cursor:pointer;border-bottom:2px solid #fff;">전과전실이력</div>
+        <div style="padding:5px 16px;font-size:12px;color:#555;cursor:pointer;border-right:1px solid #b0c8c8;">입원정보</div>
+      </div>
+
+      <!-- 메인 body: 좌측 이력테이블 + 우측 입원정보 -->
+      <div style="display:flex;flex:1;overflow:hidden;">
+
+        <!-- 좌측: 전과전실 이력 테이블 -->
+        <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;border-right:2px solid #b0c8c8;">
+          <div style="overflow-y:auto;flex:1;">
+            <table style="width:100%;border-collapse:collapse;font-size:11px;">
+              <thead>
+                <tr style="background:#c8dcdc;">
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;white-space:nowrap;">적용기간</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;">병실</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;">격리병실</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;">입원료예외</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;">수정자</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;">등급</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;">등급명</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;">구분</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;">구분명</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;">진료과</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;">진료과명</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;">주치의</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;">담당의</th>
+                </tr>
+              </thead>
+              <tbody id="tfHistoryBody">
+                <tr style="background:#fff;">
+                  <td style="padding:3px 6px;border:1px solid #dde;white-space:nowrap;">2026-02-19 ~ 2999-12-31</td>
+                  <td style="padding:3px 6px;border:1px solid #dde;">${rawBed ? '0' + rawBed.replace('-','W-0') : '08W-0801-1'}</td>
+                  <td style="padding:3px 6px;border:1px solid #dde;"></td>
+                  <td style="padding:3px 6px;border:1px solid #dde;"></td>
+                  <td style="padding:3px 6px;border:1px solid #dde;">유승희</td>
+                  <td style="padding:3px 6px;border:1px solid #dde;text-align:center;">11</td>
+                  <td style="padding:3px 6px;border:1px solid #dde;">1인실</td>
+                  <td style="padding:3px 6px;border:1px solid #dde;text-align:center;">01</td>
+                  <td style="padding:3px 6px;border:1px solid #dde;">일반병실</td>
+                  <td style="padding:3px 6px;border:1px solid #dde;text-align:center;">${dept==='HM'?'HMON':dept}</td>
+                  <td style="padding:3px 6px;border:1px solid #dde;">${deptFull}</td>
+                  <td style="padding:3px 6px;border:1px solid #dde;">${doc}</td>
+                  <td style="padding:3px 6px;border:1px solid #dde;"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 우측: 입원정보 -->
+        <div style="width:260px;flex-shrink:0;padding:14px 16px;background:#e8f2f2;overflow-y:auto;">
+          <div style="font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:14px;padding-bottom:6px;border-bottom:1px solid #b0c8c8;">입원정보</div>
+
+          <div style="display:grid;grid-template-columns:70px 1fr;gap:6px 8px;align-items:center;font-size:12px;">
+            <span style="color:#555;font-weight:600;">환자명</span>
+            <span style="font-weight:700;">${name}</span>
+
+            <span style="color:#555;font-weight:600;">성별</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span style="font-weight:700;">${sex}</span>
+              <span style="color:#555;">나이</span>
+              <span style="font-weight:700;">${age}</span>
+            </div>
+
+            <span style="color:#555;font-weight:600;">생년월일</span>
+            <span style="color:#888;">1957-03-15</span>
+
+            <span style="color:#555;font-weight:600;">입원일시</span>
+            <span>2026-02-19 15:01</span>
+
+            <span style="color:#555;font-weight:600;">실제위치</span>
+            <div style="display:flex;gap:3px;">
+              <input value="${ward.substring(0,2)+'W'}" readonly style="width:34px;height:20px;border:1px solid #aac;text-align:center;font-size:11px;background:#f0f5f5;">
+              <input value="${roomNum}" readonly style="width:36px;height:20px;border:1px solid #aac;text-align:center;font-size:11px;background:#f0f5f5;">
+              <input value="${bedNum}" readonly style="width:22px;height:20px;border:1px solid #aac;text-align:center;font-size:11px;background:#f0f5f5;">
+            </div>
+          </div>
+
+          <div style="margin-top:14px;border-top:1px solid #b0c8c8;padding-top:12px;display:grid;grid-template-columns:70px 1fr;gap:7px 8px;align-items:center;font-size:12px;">
+            <span style="color:#555;font-weight:600;">병동병실병상</span>
+            <div style="display:flex;gap:3px;align-items:center;">
+              <input id="tf_ward" value="${ward.substring(0,2)+'W'}" style="width:34px;height:22px;border:2px solid #e74c3c;text-align:center;font-size:11px;font-family:'Noto Sans KR',sans-serif;">
+              <input id="tf_room" value="${roomNum}" style="width:36px;height:22px;border:2px solid #e74c3c;text-align:center;font-size:11px;font-family:'Noto Sans KR',sans-serif;">
+              <select id="tf_bed" style="width:30px;height:22px;border:2px solid #e74c3c;font-size:11px;">
+                ${[1,2,3,4,5,6].map(n=>`<option ${n==bedNum?'selected':''}>${n}</option>`).join('')}
+              </select>
+              <button onclick="openBedSearch()" style="height:22px;width:22px;background:#4a9999;border:none;color:white;cursor:pointer;font-size:11px;">🔍</button>
+              <span style="font-size:11px;color:#555;">U</span>
+            </div>
+
+            <span style="color:#555;font-weight:600;">병실등급</span>
+            <div style="display:flex;gap:4px;">
+              <input value="11" readonly style="width:28px;height:20px;border:1px solid #aac;text-align:center;font-size:11px;background:#f0f5f5;">
+              <input value="1인실" readonly style="width:60px;height:20px;border:1px solid #aac;font-size:11px;background:#f0f5f5;padding:0 3px;">
+            </div>
+
+            <span style="color:#555;font-weight:600;">병실구분</span>
+            <select style="height:22px;border:1px solid #aac;font-size:11px;font-family:'Noto Sans KR',sans-serif;width:100%;">
+              <option>01 - 일반병실</option>
+              <option>02 - 중환자실</option>
+              <option>03 - 격리병실</option>
+            </select>
+
+            <span style="color:#555;font-weight:600;">입원료예외</span>
+            <select style="height:22px;border:1px solid #aac;font-size:11px;font-family:'Noto Sans KR',sans-serif;width:100%;">
+              <option></option>
+              <option>01</option><option>02</option>
+            </select>
+
+            <span style="color:#555;font-weight:600;">진료과</span>
+            <div style="display:flex;gap:3px;align-items:center;">
+              <input id="tf_dept" value="${dept==='HM'?'HMON':dept}" style="width:48px;height:22px;border:1px solid #aac;text-align:center;font-size:11px;font-family:'Noto Sans KR',sans-serif;">
+              <button style="height:22px;width:22px;background:#4a9999;border:none;color:white;cursor:pointer;font-size:11px;">🔍</button>
+              <input value="${deptFull}" readonly style="flex:1;height:22px;border:1px solid #aac;font-size:11px;background:#f0f5f5;padding:0 3px;">
+            </div>
+
+            <span style="color:#555;font-weight:600;">주치의사</span>
+            <div style="display:flex;gap:3px;align-items:center;">
+              <input id="tf_doccode" value="S1609" style="width:48px;height:22px;border:1px solid #aac;text-align:center;font-size:11px;font-family:'Noto Sans KR',sans-serif;">
+              <button style="height:22px;width:22px;background:#4a9999;border:none;color:white;cursor:pointer;font-size:11px;">🔍</button>
+              <input value="${doc}" readonly style="flex:1;height:22px;border:1px solid #aac;font-size:11px;background:#f0f5f5;padding:0 3px;">
+            </div>
+          </div>
+
+          <!-- 승인 버튼 -->
+          <div style="margin-top:20px;text-align:right;">
+            <button onclick="approveTf()" style="padding:5px 22px;background:#4a9999;color:white;border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">승인</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단 바 -->
+      <div style="background:#d8ecec;border-top:1px solid #b0c8c8;padding:5px 12px;display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <span style="font-size:11px;color:#555;">프린터 목록</span>
+        <select style="height:22px;border:1px solid #aac;font-size:11px;font-family:'Noto Sans KR',sans-serif;width:160px;"></select>
+        <button style="padding:3px 12px;background:#4a9999;color:white;border:none;font-size:11px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">상급병실 변경 신청서</button>
+        <div style="margin-left:auto;display:flex;gap:4px;">
+          <button onclick="tfInit()" style="padding:3px 12px;background:#aaa;color:white;border:none;font-size:11px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">초기화 (F5)</button>
+          <button onclick="document.querySelector('.transfer-modal-wrap').remove()" style="padding:3px 12px;background:#555;color:white;border:none;font-size:11px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">종료(Esc)</button>
+        </div>
+      </div>
+
+      <!-- 상태바 -->
+      <div style="background:#c8dcdc;border-top:1px solid #b0c8c8;padding:3px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+        <span style="font-size:10px;color:#555;">APC612F1 &nbsp;★ &nbsp;정상적으로 실행되었습니다.</span>
+        <span style="font-size:10px;color:#888;">2026-02-20 13:16:37:949 ▲</span>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+function tfSearch() {
+  const reg = document.getElementById('tf_reg')?.value?.trim();
+  if (!reg) return;
+  const pt = PATIENTS.find(p => p.reg === reg);
+  if (pt) document.getElementById('tf_name_display').value = maskName(pt.name);
+}
+
+function tfF2Search() { tfSearch(); }
+
+function approveTf() {
+  const ward = document.getElementById('tf_ward')?.value?.trim();
+  const room = document.getElementById('tf_room')?.value?.trim();
+  const bed  = document.getElementById('tf_bed')?.value?.trim();
+  const reg  = document.getElementById('tf_reg')?.value?.trim();
+  const name = document.getElementById('tf_name_display')?.value?.trim();
+
+  if (!ward || !room || !bed) { alert('병동·병실·병상을 입력해주세요.'); return; }
+  if (!reg) { alert('등록번호를 입력해주세요.'); return; }
+
+  const newBed = room + '-' + bed;
+  const today = new Date().toLocaleDateString('ko-KR',{month:'2-digit',day:'2-digit'}).replace('. ','').replace('.','-').replace(/\.$/, '');
+
+  // Add to transfer list (target: room only like "0822", matching screenshot)
+  TRANSFER_DATA.push({
+    reg,
+    name,
+    current: selectedPatient?.bed || '',
+    target: room,   // 예정병실은 방번호만 (캡처 기준)
+    date: '02-20',
+    end: '02-20'
+  });
+
+  // Update tbody in history table
+  const tbody = document.getElementById('tfHistoryBody');
+  if (tbody) {
+    const newRow = tbody.querySelector('tr');
+    if (newRow) {
+      // Update period on existing row to end yesterday
+      newRow.cells[0].textContent = '2026-02-19 ~ 2026-02-19';
+    }
+    const tr = document.createElement('tr');
+    tr.style.background = '#fffde7';
+    tr.innerHTML = `
+      <td style="padding:3px 6px;border:1px solid #dde;white-space:nowrap;">2026-02-20 ~ 2999-12-31</td>
+      <td style="padding:3px 6px;border:1px solid #dde;color:#e67e22;font-weight:700;">\${ward}-\${room}-\${bed}</td>
+      <td colspan="11" style="padding:3px 6px;border:1px solid #dde;color:#27ae60;">✅ 전실 승인 완료</td>
+    `;
+    tbody.insertBefore(tr, tbody.firstChild);
+  }
+
+  renderTransferTable();
+  document.querySelector('.transfer-modal-wrap')?.remove();
+  // Re-open worklist to show the updated transfer list
+  openWorklist();
+  alert('✅ 전실 승인이 완료되었습니다!\n\n환자: ' + name + '\n' + (selectedPatient?.bed||'') + ' → ' + newBed);
+}
+
+function tfInit() {
+  document.getElementById('tf_ward').value = '';
+  document.getElementById('tf_room').value = '';
+  document.getElementById('tf_bed').value = '1';
+}
+
+// submitTransfer replaced by approveTf
+
+function wlTypeChange() {}
+function openByeongdongSet() { alert('병동 SET 관리 화면\n(캡처 보내주시면 구현해드릴게요!)'); }
+function openTransferStatus() { alert('이송현황 화면\n(캡처 보내주시면 구현해드릴게요!)'); }
+function showTransferModal() { alert('이송호출\n(캡처 보내주시면 구현해드릴게요!)'); }
+
+
+// ─────────────── 병실현황 팝업 ───────────────
+const WARD_DATA = [
+  {code:'08W', name:'8층병동',      total:71, occupied:36, m:13, f:9,  u:13, admit:'5/0', discharge:'1/35', rate:51},
+  {code:'09W', name:'9층병동',      total:46, occupied:31, m:6,  f:9,  u:0,  admit:'0/0', discharge:'0/31', rate:67},
+  {code:'10W', name:'10층병동',     total:59, occupied:40, m:5,  f:12, u:2,  admit:'3/0', discharge:'1/39', rate:68},
+  {code:'11W', name:'11층병동',     total:76, occupied:50, m:15, f:10, u:1,  admit:'5/0', discharge:'2/48', rate:66},
+  {code:'12W', name:'12층병동',     total:55, occupied:34, m:7,  f:11, u:3,  admit:'7/0', discharge:'2/32', rate:62},
+  {code:'13W', name:'13층병동',     total:55, occupied:48, m:1,  f:2,  u:4,  admit:'2/0', discharge:'2/46', rate:87},
+  {code:'15W', name:'15층병동',     total:30, occupied:6,  m:11, f:13, u:0,  admit:'2/0', discharge:'0/6',  rate:20},
+  {code:'MICU',name:'내과중환자실', total:20, occupied:18, m:0,  f:0,  u:2,  admit:'0/0', discharge:'0/18', rate:90},
+  {code:'NICU',name:'신생아중환자실',total:14, occupied:11, m:0,  f:0,  u:3,  admit:'1/0', discharge:'1/10', rate:79},
+  {code:'SICU',name:'외과중환자실', total:20, occupied:17, m:0,  f:0,  u:3,  admit:'1/0', discharge:'0/17', rate:85},
+  {code:'STU', name:'뇌졸중집중치료',total:4,  occupied:2,  m:0,  f:0,  u:2,  admit:'0/0', discharge:'0/2',  rate:50},
+  {code:'03W', name:'3층병동',      total:0,  occupied:0,  m:0,  f:0,  u:0,  admit:'0/0', discharge:'0/0',  rate:0,  red:true},
+  {code:'16A', name:'정신과폐쇄병동',total:0, occupied:0,  m:0,  f:0,  u:0,  admit:'0/0', discharge:'0/0',  rate:0,  red:true},
+  {code:'16W', name:'16층병동',     total:0,  occupied:0,  m:0,  f:0,  u:0,  admit:'0/0', discharge:'0/0',  rate:0,  red:true},
+  {code:'DCW', name:'낮병동',       total:6,  occupied:0,  m:0,  f:0,  u:6,  admit:'0/0', discharge:'0/0',  rate:0},
+  {code:'DR',  name:'분만실간호',   total:0,  occupied:0,  m:0,  f:0,  u:0,  admit:'0/0', discharge:'0/0',  rate:0,  red:true},
+  {code:'DSW', name:'당일수술병동', total:10, occupied:1,  m:0,  f:0,  u:9,  admit:'0/28',discharge:'1/0',  rate:10},
+  {code:'EMC', name:'응급의료센터', total:23, occupied:0,  m:0,  f:0,  u:23, admit:'0/0', discharge:'0/0',  rate:0},
+  {code:'ERW', name:'응급입원병동', total:23, occupied:0,  m:0,  f:0,  u:23, admit:'0/0', discharge:'0/0',  rate:0},
+  {code:'NUR', name:'신생아실간호', total:5,  occupied:0,  m:0,  f:3,  u:2,  admit:'0/0', discharge:'0/0',  rate:0},
+];
+
+// 병실별 세부정보
+const ROOM_DETAIL = {
+  '08W': [
+    {room:'0801', sex:'U', grade:'1인실', total:1, occupied:1, vacant:0, cps:'',      admit_today:0, transfer_in:0,  notes:'',     bg:''},
+    {room:'0802', sex:'U', grade:'1인실', total:1, occupied:1, vacant:0, cps:'',      admit_today:0, transfer_in:0,  notes:'',     bg:''},
+    {room:'0803', sex:'U', grade:'2인실', total:2, occupied:0, vacant:2, cps:'1,2',   admit_today:0, transfer_in:0,  notes:'소아과', bg:'mint'},
+    {room:'0805', sex:'U', grade:'2인실', total:2, occupied:1, vacant:1, cps:'1',     admit_today:1, transfer_in:0,  notes:'소아과', bg:'mint'},
+    {room:'0806', sex:'U', grade:'2인실', total:2, occupied:0, vacant:2, cps:'1,2',   admit_today:0, transfer_in:0,  notes:'소아과', bg:'mint'},
+    {room:'0807', sex:'U', grade:'2인실', total:2, occupied:0, vacant:2, cps:'1,2',   admit_today:0, transfer_in:0,  notes:'소아과', bg:'mint'},
+    {room:'0808', sex:'F', grade:'4인실', total:4, occupied:3, vacant:1, cps:'4',     admit_today:0, transfer_in:0,  notes:'',     bg:'pink'},
+    {room:'0809', sex:'F', grade:'4인실', total:4, occupied:3, vacant:1, cps:'4',     admit_today:0, transfer_in:1,  notes:'',     bg:'pink'},
+    {room:'0810', sex:'M', grade:'4인실', total:4, occupied:2, vacant:2, cps:'2,4',   admit_today:0, transfer_in:0,  notes:'',     bg:'blue'},
+    {room:'0811', sex:'M', grade:'4인실', total:4, occupied:2, vacant:2, cps:'1,3',   admit_today:0, transfer_in:0,  notes:'',     bg:'blue'},
+    {room:'0812', sex:'M', grade:'4인실', total:4, occupied:2, vacant:2, cps:'3,4',   admit_today:0, transfer_in:0,  notes:'',     bg:'blue'},
+    {room:'0813', sex:'F', grade:'4인실', total:4, occupied:1, vacant:4, cps:'',      admit_today:0, transfer_in:0,  notes:'',     bg:'pink'},
+    {room:'0815', sex:'M', grade:'6인실', total:6, occupied:3, vacant:3, cps:'5',     admit_today:0, transfer_in:0,  notes:'',     bg:'blue'},
+    {room:'0816', sex:'F', grade:'6인실', total:6, occupied:4, vacant:2, cps:'',      admit_today:0, transfer_in:0,  notes:'',     bg:'pink'},
+    {room:'0817', sex:'U', grade:'6인실', total:6, occupied:0, vacant:6, cps:'2,3,4', admit_today:0, transfer_in:0,  notes:'재활의학과', bg:'mint'},
+    {room:'0818', sex:'M', grade:'5인실', total:5, occupied:3, vacant:2, cps:'',      admit_today:0, transfer_in:0,  notes:'',     bg:'blue'},
+  ]
+};
+
+function openBedSearch() {
+  document.querySelector('.bed-search-modal')?.remove();
+
+  const modal = document.createElement('div');
+  modal.className = 'bed-search-modal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);';
+
+  modal.innerHTML = `
+    <div style="background:#e8f0f0;border:2px solid #7aabab;box-shadow:6px 6px 20px rgba(0,0,0,0.3);width:1120px;height:720px;display:flex;flex-direction:column;font-family:'Noto Sans KR',sans-serif;font-size:12px;">
+
+      <!-- 타이틀바 -->
+      <div style="background:#5a9999;color:white;padding:5px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+        <span style="font-size:13px;font-weight:700;">병실현황</span>
+        <div style="display:flex;gap:4px;">
+          <span style="cursor:pointer;background:rgba(255,255,255,0.2);padding:1px 7px;font-size:11px;">🖨</span>
+          <span style="cursor:pointer;background:rgba(255,255,255,0.2);padding:1px 7px;font-size:11px;">—</span>
+          <span style="cursor:pointer;background:rgba(255,255,255,0.2);padding:1px 7px;font-size:11px;">□</span>
+          <span onclick="document.querySelector('.bed-search-modal').remove()" style="cursor:pointer;background:#c0392b;padding:1px 8px;font-size:11px;">✕</span>
+        </div>
+      </div>
+
+      <!-- 메인 2열 레이아웃 -->
+      <div style="display:flex;flex:1;overflow:hidden;">
+
+        <!-- 좌측: 병동현황 테이블 -->
+        <div style="width:460px;flex-shrink:0;display:flex;flex-direction:column;border-right:2px solid #b0c8c8;overflow:hidden;">
+
+          <!-- 병동현황 툴바 -->
+          <div style="background:#d8ecec;padding:5px 10px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #b0c8c8;flex-shrink:0;">
+            <span style="font-size:12px;font-weight:700;">병동현황</span>
+            <select style="height:22px;border:1px solid #aac;font-size:11px;width:100px;">
+              <option></option>
+              ${WARD_DATA.map(w=>`<option value="${w.code}">${w.name}</option>`).join('')}
+            </select>
+            <button onclick="bsSearch()" style="padding:2px 14px;background:#27ae60;color:white;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">조회 (^K)</button>
+          </div>
+
+          <!-- 병동 테이블 -->
+          <div style="overflow-y:auto;flex:1;">
+            <table style="width:100%;border-collapse:collapse;font-size:11px;">
+              <thead>
+                <tr style="background:#c8dcdc;">
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;text-align:left;">병동</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;text-align:left;">병동명</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;text-align:center;">병상</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;text-align:center;">재원</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;text-align:center;" colspan="3">공병상<br><span style="font-weight:400;font-size:9px;">M &nbsp; F &nbsp; U</span></th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;text-align:center;">입원</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;text-align:center;">퇴원</th>
+                  <th style="padding:4px 6px;border:1px solid #b0c8c8;text-align:center;">가동율</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${WARD_DATA.map((w,i) => {
+                  const isTotal = false;
+                  const rowBg = w.red ? '#ffeeee' : (i%2===0?'#fff':'#f5fafa');
+                  const color = w.red ? '#c0392b' : '#1a1a1a';
+                  return `<tr style="background:${rowBg};cursor:pointer;" onclick="selectWard('${w.code}')" ondblclick="dblSelectWard('${w.code}')"
+                       onmouseover="this.style.background='#d0eeee'" onmouseout="this.style.background='${rowBg}'">
+                    <td style="padding:3px 6px;border:1px solid #dde;font-weight:600;color:${color};">${w.code}</td>
+                    <td style="padding:3px 6px;border:1px solid #dde;color:${color};">${w.name}</td>
+                    <td style="padding:3px 6px;border:1px solid #dde;text-align:center;color:${color};">${w.total}</td>
+                    <td style="padding:3px 6px;border:1px solid #dde;text-align:center;color:${color};">${w.occupied}</td>
+                    <td style="padding:3px 6px;border:1px solid #dde;text-align:center;color:${w.m>0?'#1a6fa8':color};">${w.m}</td>
+                    <td style="padding:3px 6px;border:1px solid #dde;text-align:center;color:${w.f>0?'#e74c3c':color};">${w.f}</td>
+                    <td style="padding:3px 6px;border:1px solid #dde;text-align:center;color:${color};">${w.u}</td>
+                    <td style="padding:3px 6px;border:1px solid #dde;text-align:center;color:${color};">${w.admit}</td>
+                    <td style="padding:3px 6px;border:1px solid #dde;text-align:center;color:${color};">${w.discharge}</td>
+                    <td style="padding:3px 6px;border:1px solid #dde;text-align:center;font-weight:600;color:${w.rate>80?'#c0392b':w.rate>60?'#e67e22':'#27ae60'};">${w.rate||''}</td>
+                  </tr>`;
+                }).join('')}
+                <!-- 합계 행 -->
+                <tr style="background:#ddf0f0;font-weight:700;">
+                  <td style="padding:3px 6px;border:1px solid #c0d0d0;text-align:center;">-</td>
+                  <td style="padding:3px 6px;border:1px solid #c0d0d0;">합 계</td>
+                  <td style="padding:3px 6px;border:1px solid #c0d0d0;text-align:center;">450</td>
+                  <td style="padding:3px 6px;border:1px solid #c0d0d0;text-align:center;">293</td>
+                  <td style="padding:3px 6px;border:1px solid #c0d0d0;text-align:center;">58</td>
+                  <td style="padding:3px 6px;border:1px solid #c0d0d0;text-align:center;">66</td>
+                  <td style="padding:3px 6px;border:1px solid #c0d0d0;text-align:center;">33</td>
+                  <td style="padding:3px 6px;border:1px solid #c0d0d0;text-align:center;">26/0</td>
+                  <td style="padding:3px 6px;border:1px solid #c0d0d0;text-align:center;">9/284</td>
+                  <td style="padding:3px 6px;border:1px solid #c0d0d0;text-align:center;font-weight:700;">65.1</td>
+                </tr>
+                <tr style="background:#ddf0f0;font-weight:700;">
+                  <td style="padding:3px 6px;border:1px solid #c0d0d0;text-align:center;">-</td>
+                  <td style="padding:3px 6px;border:1px solid #c0d0d0;">예상가동율</td>
+                  <td colspan="2" style="padding:3px 6px;border:1px solid #c0d0d0;text-align:center;">310</td>
+                  <td colspan="5" style="border:1px solid #c0d0d0;"></td>
+                  <td style="padding:3px 6px;border:1px solid #c0d0d0;text-align:center;font-weight:700;">68.9</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 하단 버튼 -->
+          <div style="padding:5px 8px;background:#d8ecec;border-top:1px solid #b0c8c8;display:flex;gap:4px;flex-shrink:0;">
+            <button style="padding:3px 12px;background:#4a9999;color:white;border:none;font-size:11px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">선택 (F11)</button>
+            <button style="padding:3px 12px;background:#4a9999;color:white;border:none;font-size:11px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">개별환자조회 (F4) ▶</button>
+            <button style="padding:3px 12px;background:#4a9999;color:white;border:none;font-size:11px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">재원환자조회 (F6) ▶</button>
+          </div>
+        </div>
+
+        <!-- 우측: 병실별 세부정보 -->
+        <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+
+          <!-- 우측 툴바 -->
+          <div style="background:#d8ecec;padding:5px 10px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #b0c8c8;flex-shrink:0;flex-wrap:wrap;">
+            <span style="font-size:12px;font-weight:700;">병동</span>
+            <select id="bsRightWard" style="height:22px;border:1px solid #aac;font-size:11px;width:140px;" onchange="loadRoomDetail()">
+              <option value="">-</option>
+              ${WARD_DATA.map(w=>`<option value="${w.code}">${w.code} - ${w.name}</option>`).join('')}
+            </select>
+            <span style="font-size:11px;">담당자</span>
+            <select style="height:22px;border:1px solid #aac;font-size:11px;width:80px;"><option>-</option></select>
+            <span style="font-size:11px;">성별</span>
+            <select style="height:22px;border:1px solid #aac;font-size:11px;width:60px;"><option>전체</option><option>M</option><option>F</option></select>
+            <span style="font-size:11px;">구분</span>
+            <select style="height:22px;border:1px solid #aac;font-size:11px;width:60px;"><option>전체</option><option>일반</option><option>격리</option></select>
+            <button onclick="loadRoomDetail()" style="padding:2px 14px;background:#27ae60;color:white;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">조회 (F2)</button>
+          </div>
+
+          <!-- 병실별 세부정보 -->
+          <div style="padding:5px 8px;font-size:11px;font-weight:700;color:#333;background:#e8f2f2;border-bottom:1px solid #b0c8c8;flex-shrink:0;">병실별 세부정보</div>
+          <div style="overflow-x:auto;overflow-y:auto;flex:1;max-height:300px;">
+            <table style="border-collapse:collapse;font-size:10px;white-space:nowrap;min-width:700px;">
+              <thead>
+                <tr style="background:#c8dcdc;">
+                  <th colspan="5" style="padding:3px 6px;border:1px solid #b0c8c8;text-align:center;">병실</th>
+                  <th colspan="4" style="padding:3px 6px;border:1px solid #b0c8c8;text-align:center;">현황</th>
+                  <th colspan="4" style="padding:3px 6px;border:1px solid #b0c8c8;text-align:center;">퇴원예정</th>
+                  <th colspan="3" style="padding:3px 6px;border:1px solid #b0c8c8;text-align:center;">입원예정</th>
+                  <th colspan="3" style="padding:3px 6px;border:1px solid #b0c8c8;text-align:center;">전동전실</th>
+                </tr>
+                <tr style="background:#c8dcdc;">
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">병동</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">병실</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">정보</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">성별</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">구분</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">등급</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">병상 재원</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">공병상</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">CPS</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">오늘</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">내일</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">이후</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">퇴실</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">오늘</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">내일</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">이후</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">전실</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">퇴실</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">예정공병상</th>
+                </tr>
+              </thead>
+              <tbody id="roomDetailBody">
+                <tr><td colspan="19" style="text-align:center;color:#aaa;padding:30px;">&lt;No data to display&gt;</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 병실별 환자목록 -->
+          <div style="padding:5px 8px;font-size:11px;font-weight:700;color:#333;background:#e8f2f2;border-top:1px solid #b0c8c8;border-bottom:1px solid #b0c8c8;flex-shrink:0;">병실별 환자목록</div>
+          <div style="overflow-y:auto;flex:1;">
+            <table style="width:100%;border-collapse:collapse;font-size:11px;">
+              <thead>
+                <tr style="background:#c8dcdc;">
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">상태</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">등록번호</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">성명</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">Sex</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">Age</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">진료과</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">진료의</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">입원일시</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">퇴원예정일</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">원무비고</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">평균재원일</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">원무위치</th>
+                  <th style="padding:3px 5px;border:1px solid #b0c8c8;">간호위치</th>
+                </tr>
+              </thead>
+              <tbody id="ptRoomListBody">
+                <tr><td colspan="13" style="text-align:center;color:#aaa;padding:30px;">&lt;No data to display&gt;</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 우측 하단 버튼 -->
+          <div style="padding:5px 8px;background:#d8ecec;border-top:1px solid #b0c8c8;display:flex;gap:4px;justify-content:flex-end;flex-shrink:0;">
+            <button style="padding:3px 12px;background:#4a9999;color:white;border:none;font-size:11px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">병동현황엑셀</button>
+            <button style="padding:3px 12px;background:#4a9999;color:white;border:none;font-size:11px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">병실엑셀</button>
+            <button onclick="tfInit()" style="padding:3px 12px;background:#aaa;color:white;border:none;font-size:11px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">초기화 (F5)</button>
+            <button onclick="document.querySelector('.bed-search-modal').remove()" style="padding:3px 12px;background:#555;color:white;border:none;font-size:11px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">종료 (Esc)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 상태바 -->
+      <div style="background:#c8dcdc;border-top:1px solid #b0c8c8;padding:3px 10px;display:flex;justify-content:space-between;flex-shrink:0;">
+        <span style="font-size:10px;color:#555;">APA202F1 &nbsp;★ &nbsp;정상적으로 실행되었습니다.</span>
+        <span style="font-size:10px;color:#888;">2026-02-20 13:42:06:811 ▲</span>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+}
+
+function selectWard(code) {
+  const sel = document.getElementById('bsRightWard');
+  if (sel) sel.value = code;
+  // 싱글클릭은 우측 드롭다운만 선택
+}
+
+function bsSearch() { loadRoomDetail(); }
+
+function loadRoomDetail() {
+  const ward = document.getElementById('bsRightWard')?.value;
+  renderRoomDetailForWard(ward);
+}
+
+function dblSelectWard(code) {
+  // 더블클릭: 우측 ward 선택 + 즉시 로드
+  const sel = document.getElementById('bsRightWard');
+  if (sel) sel.value = code;
+  renderRoomDetailForWard(code);
+}
+
+function renderRoomDetailForWard(ward) {
+  const rooms = ROOM_DETAIL[ward] || [];
+
+  // 병실 세부정보 테이블
+  const detailBody = document.getElementById('roomDetailBody');
+  if (detailBody) {
+    if (rooms.length === 0) {
+      detailBody.innerHTML = '<tr><td colspan="19" style="text-align:center;color:#aaa;padding:30px;">&lt;No data to display&gt;</td></tr>';
+    } else {
+      const td = 'padding:3px 5px;border:1px solid #d0e0e0;text-align:center;font-size:11px;';
+      const tdL = 'padding:3px 5px;border:1px solid #d0e0e0;font-size:11px;';
+
+      const rows = rooms.map((r,i) => {
+        // Row background by sex
+        const rowBg = r.bg==='pink'  ? '#fff0f5' :
+                      r.bg==='blue'  ? '#f0f5ff' :
+                      r.bg==='mint'  ? '#f0fff8' : '#fff';
+        const vacBg  = r.vacant > 0  ? '#c8f0d8' : '';
+        const sexColor = r.sex==='M' ? '#1a6fa8' : r.sex==='F' ? '#e74c3c' : '#555';
+
+        return `<tr style="background:${rowBg};cursor:pointer;"
+             onclick="selectRoom('${ward}','${r.room}')"
+             onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+          <td style="${tdL}font-weight:600;">${ward}</td>
+          <td style="${tdL}font-weight:700;color:#1a6fa8;">${r.room}</td>
+          <td style="${td}"></td>
+          <td style="${td}color:${sexColor};font-weight:600;">${r.sex}</td>
+          <td style="${td}">일반병실</td>
+          <td style="${td}">${r.grade}</td>
+          <td style="${td}font-weight:600;">${r.total}</td>
+          <td style="${td}font-weight:600;">${r.occupied}</td>
+          <td style="padding:3px 5px;border:1px solid #d0e0e0;text-align:center;font-size:11px;background:${vacBg};font-weight:700;color:${r.vacant>0?'#1a7a1a':'#aaa'};">${r.vacant||''}</td>
+          <td style="${td}color:#777;">${r.cps||''}</td>
+          <td style="${td}">0</td><td style="${td}">0</td><td style="${td}">0</td><td style="${td}">0</td>
+          <td style="${td}">0</td><td style="${td}">${r.admit_today||0}</td><td style="${td}">0</td>
+          <td style="${td}color:${r.transfer_in>0?'#e67e22':'#aaa'};font-weight:${r.transfer_in>0?'700':'400'};">${r.transfer_in||0}</td>
+          <td style="${td}">0</td>
+          <td style="padding:3px 5px;border:1px solid #d0e0e0;text-align:center;font-size:11px;background:${vacBg};font-weight:700;color:${r.vacant>0?'#1a7a1a':'#aaa'};">${r.vacant||''}</td>
+          <td style="${td}color:#888;">${r.notes||''}</td>
+        </tr>`;
+      });
+
+      // 합계행
+      const totalOccupied = rooms.reduce((s,r)=>s+r.occupied,0);
+      const totalBeds = rooms.reduce((s,r)=>s+r.total,0);
+      const totalVacant = rooms.reduce((s,r)=>s+r.vacant,0);
+      rows.push(`<tr style="background:#d8eee8;font-weight:700;">
+        <td colspan="6" style="${tdL}"></td>
+        <td style="${td}">${totalBeds}</td>
+        <td style="${td}">${totalOccupied}</td>
+        <td style="${td}color:#1a7a1a;">${totalVacant}</td>
+        <td style="${td}"></td>
+        <td style="${td}">1</td><td style="${td}">2</td><td style="${td}">0</td><td style="${td}">0</td>
+        <td style="${td}">0</td><td style="${td}">2</td><td style="${td}">0</td>
+        <td style="${td}">0</td><td style="${td}">0</td>
+        <td style="${td}color:#1a7a1a;">${totalVacant}</td>
+        <td style="${td}"></td>
+      </tr>`);
+
+      detailBody.innerHTML = rows.join('');
+    }
+  }
+
+  // 병실별 환자목록
+  const ptBody = document.getElementById('ptRoomListBody');
+  if (ptBody) {
+    const wardPrefix = ward === '08W' ? '08' : ward.replace('W','');
+    const wardPts = PATIENTS.filter(p => p.bed.startsWith(wardPrefix));
+    if (wardPts.length === 0) {
+      ptBody.innerHTML = '<tr><td colspan="13" style="text-align:center;color:#aaa;padding:20px;">&lt;No data to display&gt;</td></tr>';
+    } else {
+      ptBody.innerHTML = wardPts.map((p,i) => {
+        const bg = i%2===0?'#fff':'#f5fafa';
+        const maskedName = maskName(p.name);
+        const femaleNames = ['이*희','안*희','김*은','송*래','김*연','최*남','주*순','송*조','김*광','김*일'];
+        const sex = femaleNames.includes(maskedName) ? 'F' : 'M';
+        const sexColor = sex==='M' ? '#1a6fa8' : '#e74c3c';
+        return `<tr style="background:${bg};cursor:pointer;"
+             onclick="selectBedFromList('${p.bed}','${ward}')"
+             onmouseover="this.style.background='#d0eeee'" onmouseout="this.style.background='${bg}'">
+          <td style="padding:3px 5px;border:1px solid #dde;text-align:center;"><span style="color:#27ae60;">●</span></td>
+          <td style="padding:3px 5px;border:1px solid #dde;color:#1a6fa8;">${p.reg}</td>
+          <td style="padding:3px 5px;border:1px solid #dde;font-weight:600;">${maskedName}</td>
+          <td style="padding:3px 5px;border:1px solid #dde;text-align:center;color:${sexColor};">${sex}</td>
+          <td style="padding:3px 5px;border:1px solid #dde;text-align:center;">68</td>
+          <td style="padding:3px 5px;border:1px solid #dde;">${p.dept}</td>
+          <td style="padding:3px 5px;border:1px solid #dde;">${p.doc}</td>
+          <td style="padding:3px 5px;border:1px solid #dde;">2026-02-19 15:01</td>
+          <td style="padding:3px 5px;border:1px solid #dde;"></td>
+          <td style="padding:3px 5px;border:1px solid #dde;"></td>
+          <td style="padding:3px 5px;border:1px solid #dde;text-align:center;">2</td>
+          <td style="padding:3px 5px;border:1px solid #dde;"></td>
+          <td style="padding:3px 5px;border:1px solid #dde;"></td>
+        </tr>`;
+      }).join('');
+    }
+  }
+}
+
+function selectRoom(ward, room) {
+  // 병실 클릭 → 전과전실 팝업의 병동/병실 필드에 자동 입력
+  const tfWard = document.getElementById('tf_ward');
+  const tfRoom = document.getElementById('tf_room');
+  if (tfWard) tfWard.value = ward;
+  if (tfRoom) tfRoom.value = room;
+  document.querySelector('.bed-search-modal')?.remove();
+}
+
+function selectBedFromList(bed, ward) {
+  // 환자 행 클릭 → 병실 자동 입력
+  const room = bed.split('-')[0];
+  const bedNo = bed.split('-')[1];
+  const tfWard = document.getElementById('tf_ward');
+  const tfRoom = document.getElementById('tf_room');
+  const tfBed  = document.getElementById('tf_bed');
+  if (tfWard) tfWard.value = ward;
+  if (tfRoom) tfRoom.value = room;
+  if (tfBed)  tfBed.value  = bedNo;
+  document.querySelector('.bed-search-modal')?.remove();
+}
+
+
+// ─────────────── 모바일 최적화 ───────────────
+(function() {
+  // 모바일 감지
+  const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+  
+  if (isMobile) {
+    // 핀치줌 허용 (기본 뷰포트에서 이미 설정)
+    // 더블탭 줌 방지 (단, 명시적 핀치줌은 허용)
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', function(e) {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) {
+        // 더블탭 방지는 input/button 제외
+        if (!['INPUT','BUTTON','SELECT'].includes(e.target.tagName)) {
+          e.preventDefault();
+        }
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
+
+    // 스크롤 가능한 영역에 momentum scroll 추가
+    document.querySelectorAll('.pt-list-container, .rx-table-wrap').forEach(el => {
+      el.style.webkitOverflowScrolling = 'touch';
+    });
+
+    // 모바일에서 hover 효과 대신 active 효과
+    document.querySelectorAll('.bd-menu-item, .pt-list-row').forEach(el => {
+      el.addEventListener('touchstart', function() {
+        this.style.opacity = '0.7';
+      }, { passive: true });
+      el.addEventListener('touchend', function() {
+        this.style.opacity = '1';
+      }, { passive: true });
+    });
+  }
+
+  // 화면 방향 변경시 레이아웃 재계산
+  window.addEventListener('orientationchange', function() {
+    setTimeout(function() {
+      // 워크리스트 화면이 열려있으면 위치 재계산
+      const wl = document.getElementById('worklistScreen');
+      if (wl && wl.style.display !== 'none') {
+        showWorklistScreen();
+      }
+    }, 300);
+  });
+})();
+
+// Init
+window.onload = function() {
+  const saved = localStorage.getItem('inphis_id');
+  if (saved) { document.getElementById('inputId').value = saved; document.getElementById('rememberChk').checked = true; }
+};
+document.getElementById('rememberChk')?.addEventListener('change', function() { if (!this.checked) localStorage.removeItem('inphis_id'); });
+document.getElementById('inputId')?.addEventListener('blur', function() { if (document.getElementById('rememberChk').checked) localStorage.setItem('inphis_id', this.value); });
+</script>
+</body>
+</html>
